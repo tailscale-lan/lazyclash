@@ -8,7 +8,7 @@ import (
 	"github.com/nelvko/lazyclash/internal/diag"
 )
 
-var displayVersion = regexp.MustCompile(`^v?[0-9]+\.[0-9]+\.[0-9]+$`)
+var displayVersion = regexp.MustCompile(`^v?[0-9]+\.[0-9]+\.[0-9]+(-rain\.[0-9]+)?$`)
 var displayAsset = regexp.MustCompile(`^mihomo[-a-zA-Z0-9_.]*\.gz$`)
 
 // FilePreview shows the effective release-file address, including the complete
@@ -37,7 +37,7 @@ func (c Config) FilePreview(original, version, asset string) (string, error) {
 	return previewURL(actual, version, asset)
 }
 
-// Preview also supports version.txt endpoints. Only recognized
+// Preview also supports checksums.txt endpoints. Only recognized
 // public Mihomo paths may expose the resolved version or asset name.
 func (c Config) Preview(original string) (string, error) {
 	var version, asset string
@@ -46,7 +46,7 @@ func (c Config) Preview(original string) (string, error) {
 		return "", diag.New("diagnostic.network.previewURL", "cannot preview an invalid download URL")
 	}
 	parts := strings.Split(strings.Trim(u.Path, "/"), "/")
-	if u.Hostname() == "github.com" && len(parts) == 6 && parts[0] == "MetaCubeX" && parts[1] == "mihomo" && parts[2] == "releases" && parts[3] == "download" {
+	if u.Hostname() == "github.com" && len(parts) == 6 && parts[0] == "Hoxiee" && parts[1] == "rain-core" && parts[2] == "releases" && parts[3] == "download" {
 		version, asset = parts[4], parts[5]
 	}
 	return c.FilePreview(original, version, asset)
@@ -73,7 +73,7 @@ func previewURL(raw, version, asset string) (string, error) {
 
 func publicDisplaySegment(part, version, asset string) bool {
 	switch part {
-	case "", "proxy", "github", "github.com", "gh", "cache", "MetaCubeX", "mihomo", "releases", "release", "download", "downloads", "assets", "files", "linux", "stable", "latest", "version.txt", "Prerelease-Alpha":
+	case "", "proxy", "github", "github.com", "gh", "cache", "Hoxiee", "rain-core", "MetaCubeX", "mihomo", "releases", "release", "download", "downloads", "assets", "files", "linux", "stable", "latest", "checksums.txt":
 		return true
 	}
 	// Only release-like values supplied by the resolved release may be exposed.

@@ -15,7 +15,7 @@ import (
 func TestLocalSourceIdentityUntilCommit(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "source.yaml")
 	testutil.NoError(t, os.WriteFile(path, []byte("rules: []"), 0600))
-	s, err := ReadSource(t.Context(), path, "", 0, nil)
+	s, err := ReadSource(t.Context(), path, "", Device{}, 0, nil)
 	if err != nil || !s.StillAvailable(path) {
 		t.Fatal("lost a valid local source", err)
 	}
@@ -38,7 +38,7 @@ func TestSubscriptionRedirectDoesNotForwardTokenInReferer(t *testing.T) {
 	defer target.Close()
 	source := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, target.URL, http.StatusFound) }))
 	defer source.Close()
-	download, err := ReadSource(t.Context(), source.URL+"/token-in-path?token=private", "", 45*time.Second, nil)
+	download, err := ReadSource(t.Context(), source.URL+"/token-in-path?token=private", "", Device{}, 45*time.Second, nil)
 	if err != nil || string(download.Raw) != "fixture" {
 		t.Fatal(string(download.Raw), err)
 	}
@@ -83,7 +83,7 @@ func TestSubscriptionTransportFailureClassification(t *testing.T) {
 		{"/body-timeout", server.Client(), true},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
-			_, err := ReadSource(t.Context(), server.URL+tc.path+"?token=hidden-token", "", 200*time.Millisecond, tc.client)
+			_, err := ReadSource(t.Context(), server.URL+tc.path+"?token=hidden-token", "", Device{}, 200*time.Millisecond, tc.client)
 			if err == nil || EligibleForProxyRetry(err) != tc.retry {
 				t.Fatalf("retryable = %v, err = %v", EligibleForProxyRetry(err), err)
 			}

@@ -1,4 +1,6 @@
-# Mihomo 版本检查与升级
+# 内核版本检查与升级
+
+内核使用 [Rain Core](https://github.com/Hoxiee/rain-core) 正式版，它基于 Mihomo，资产命名与上游一致，标签形如 `v1.19.35-rain.2`。
 
 在 Linux/arm64 和 Linux/amd64 上，普通用户管理用户实例，root 管理系统实例。首次安装根据宿主机选择 systemd 或内置托管，升级沿用该实例已绑定的管理器。安装、只读检查、确认升级分别是独立用例；CLI 与 TUI 都直接调用 `internal/app`，不互相启动命令。
 
@@ -6,7 +8,6 @@
 
 ```sh
 lazyclash core upgrade --check
-lazyclash core upgrade --check --channel alpha
 lazyclash core upgrade --check --download-method environment
 lazyclash core upgrade --yes --download-method environment
 ```
@@ -19,7 +20,7 @@ lazyclash core upgrade --yes --download-method environment
 
 未安装的实例在概览显示安装区。第一次使用时，尺寸和色彩支持的终端直接显示[全屏安装表单](theme-mariana.md#首次安装)。按 Esc 可进入导航。无法管理内核的平台直接显示原因。Linux 架构缺少受支持的在线发行包时，页面提供本地二进制安装入口。
 
-可在线安装时，概览就绪后就执行 `CheckUpdate(stable)` 只读查询。查询期间可以切换安装来源。明确点击「下载并安装」或在该按钮上按 Enter 后，才固定版本、解析安装包并执行预检。
+安装包内置内核时，首次安装直接使用内置版本，不查询远程版本。未内置时，概览就绪后就执行 `CheckUpdate(stable)` 只读查询。查询期间可以切换安装来源。明确点击「下载并安装」或在该按钮上按 Enter 后，才固定版本、解析安装包并执行预检。
 
 「更换版本…」复用概览安装区的「内核来源」表单，默认选「指定版本」。点「检查并继续」可预检所选版本或本地可执行文件，确认页会显示版本变化和生效时机，默认聚焦「返回」。两个版本相同时，可以勾选「重新安装同版本」并重新预检。点「确认更换」后才会部署文件，正在运行的进程会在手动重启后加载该文件。
 
@@ -29,9 +30,20 @@ lazyclash core upgrade --yes --download-method environment
 
 `core install --core-version ...`、本地安装和显式重装只发布文件，保留当前进程。要切换正在运行的内核版本并验证运行状态，可使用 `core upgrade`。
 
+### 内置内核与离线首装
+
+`make build` 和发行包使用 `bundle` 构建标签，把以下文件嵌入客户端。
+
+- Rain Core：版本和 SHA-256 固定在 [`core.json`](../internal/mihomo/bundle/core.json)。amd64 使用 v1 构建，兼容所有 x86-64 CPU。
+- 四份 GEO 数据库：构建时取上游最新版并校验摘要。
+
+首次安装默认选中内置版本，解压前核对 SHA-256，随后写出 GEO 数据库，全程不联网。指定与内置版本相同的标签时也使用内置文件。要在首装时使用其他版本或 CPU 等级更高的构建，请指定版本在线安装，或安装后升级。已有安装的升级检查仍查询远程正式版。
+
+更换内置版本时，修改 `core.json` 中的版本和两种架构的摘要，再运行 `make bundle`。下载的文件位于 `internal/mihomo/bundle/assets/`，不提交到仓库。`make build-lite` 不嵌入这些文件。
+
 ### 在线首装的 GeoData
 
-首次在线安装先部署内核和实例的托管定义，再沿用本次下载方式准备以下四份官方数据库。
+内置数据库的客户端直接写出下列文件。其他情况下，首次在线安装先部署内核和实例的托管定义，再沿用本次下载方式准备以下四份官方数据库。
 
 | `geox-url` 项 | 本地文件 | 用途 |
 | --- | --- | --- |
@@ -52,10 +64,11 @@ lazyclash core upgrade --yes --download-method environment
 
 检查从下列官方地址读取版本文本。下载设置支持直连、环境代理、指定代理和 GitHub 加速。CLI 可用 `--download-method proxy --download-proxy URL` 指定代理。GitHub 加速为版本文本和安装包的完整 URL 添加同一个 HTTP(S) 前缀。直连与加速均忽略环境代理，失败时报告当前方式的错误。
 
-- 正式版：<https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt>
-- Alpha：<https://github.com/MetaCubeX/mihomo/releases/download/Prerelease-Alpha/version.txt>
+- 正式版：<https://github.com/Hoxiee/rain-core/releases/latest/download/checksums.txt>
 
-请求最多 30 秒，响应最多 256 字节，版本 token 最多 64 个安全 ASCII 字符。拒绝非 2xx、空内容、HTML/JSON、内部空白/控制符、路径及渠道错配；安全但未知的版本格式保留为无法比较。错误沿用 `download` 的脱敏分类，不输出响应正文或代理凭据。
+Rain Core 不发布 `version.txt`。客户端从摘要清单中的 `mihomo-linux-arm64-<version>.gz` 文件名读取版本号。
+
+请求最多 30 秒，响应最多 64 KiB，版本 token 最多 64 个安全 ASCII 字符。拒绝非 2xx、空内容、HTML/JSON、内部空白/控制符、路径及渠道错配；安全但未知的版本格式保留为无法比较。错误沿用 `download` 的脱敏分类，不输出响应正文或代理凭据。
 
 结果包含 `installedVersion`、`latestVersion`、`channel`、`status`、`checkedAt`；必要时包含 `installedError`。
 
@@ -64,18 +77,18 @@ lazyclash core upgrade --yes --download-method environment
 | `current` | 版本相同，或正式版语义版本相等 |
 | `available` | 正式版远程版本严格高于本地 |
 | `ahead` | 正式版本地版本高于远程，不执行降级 |
-| `incomparable` | 不同 Alpha hash、不同渠道或未知版本格式 |
+| `incomparable` | 本地为 Alpha 或未知版本格式 |
 | `not-installed` | 安装目录不存在 |
 | `unavailable` | 已有安装无法安全读取真实版本，或等待恢复 |
 
-正式版规范化可选的 `v` 前缀，按 SemVer 数值主体和 prerelease 规则比较，忽略 build metadata；数字比较不依赖固定整数宽度。Alpha 真实形式为 `alpha-<commit hash>`，同 hash 为相同版本，不同 hash 没有先后关系。本期只提供 Alpha 识别与检查，不提供 Alpha 一键升级，也不从 Alpha 自动切换到 stable。未知本地渠道的自动检查不猜测远端渠道，可显式选择 stable/alpha 观察远端，但仍不可直接升级。
+正式版规范化可选的 `v` 前缀，按 SemVer 数值主体和 prerelease 规则比较，忽略 build metadata；数字比较不依赖固定整数宽度。`-rain.N` 是在同版本 Mihomo 上追加的修订，排在该版本之后，N 越大越新。本地内核是 Alpha 时只显示最新正式版，不提供一键升级。
 
 TUI 在当前弹窗保留查询结果。用户可手动重新检查，查询失败时会显示原因。升级使用已确认的正式标签。
 
 ## 发布、重启与恢复
 
 1. 在现有 namespace 文件锁内重新核验安装 ID、代际、文件摘要和实际版本，拒绝修改过或过期的检查结果。同目录的安装、配置和生命周期操作共用该锁；两个并发升级只会有一个发布成功。当前运行状态与保存的停止意图冲突时先要求用户通过 Start / Stop 消除差异；暂存后再次检查运行状态，检测到外部启停则在发布前拒绝。
-2. 按确定标签及现有设备能力选择构造 `https://github.com/MetaCubeX/mihomo/releases/download/{version}/{asset}`。使用不超过 4 KiB 的 Range 请求探测候选；仅 HTTP 404/410 尝试下一个兼容构建，其他错误直接失败。HTTP 总长度已知时保存在安装计划中，未知时允许继续并按压缩包上限预留磁盘。
+2. 按确定标签及现有设备能力选择构造 `https://github.com/Hoxiee/rain-core/releases/download/{version}/{asset}`。使用不超过 4 KiB 的 Range 请求探测候选；仅 HTTP 404/410 尝试下一个兼容构建，其他错误直接失败。HTTP 总长度已知时保存在安装计划中，未知时允许继续并按压缩包上限预留磁盘。
 3. 复用现有下载管线：5 分钟网络超时、64 MiB 压缩包与 128 MiB 二进制上限、HTTP 长度一致性、gzip 完整解压及 CRC、最小执行权限、同步暂存文件、执行 `-v` 精确核对目标。用户下载为 0700；系统下载保持 root 所有、服务组 0750，版本与配置检查均降至专用服务账号。HTTPS 证书验证保持开启，临时目录位于数据目录中，与发布路径同文件系统。没有上游预期摘要或独立签名验证；响应长度、gzip CRC 及执行版本检查都不能代替它们。
 4. 使用新内核验证现有配置；hard link 保留旧 inode，写入包含双方摘要、旧/新代际和原运行状态的 `core-pending.json` 并同步目录；随后 rename 原子发布二进制、切换配置代际。旧进程的二进制从不被原地写入。
 5. 原先运行时，通过绑定的管理器验证实例归属并重启，等待服务进入 active、私有控制 API 和已配置的监听就绪，再核对实际运行版本。原先停止时只安排下次启动使用新版本。
@@ -90,9 +103,8 @@ TUI 在当前弹窗保留查询结果。用户可手动重新检查，查询失�
 - arm64 选择 `mihomo-linux-arm64-<version>.gz`。
 - amd64 根据 Linux `/proc/cpuinfo` 中每个可见 CPU 的指令集交集及 `x/sys/cpu` 对 OSXSAVE/XGETBV 的检测，选最高兼容的 v3/v2/v1；虚拟机按 guest 暴露的能力判断。检测不完整时保守选 v1。优先所选等级，有缺失则降级；v3 能力也可使用旧普通 `amd64` 资产，旧 `amd64-compatible` 是 v1 的末级回退。低等级 CPU 不会选择旧普通 v3 资产。资产名校验不依赖测试宿主 CPU，实际选择集中在共享 Resolver，初装、指定版本和升级共用。
 - [官方 FAQ](https://github.com/MetaCubeX/mihomo/wiki/FAQ) 的 v1/v2/v3 表示 CPU 指令集等级，具体要求见 [Go AMD64 最低要求](https://go.dev/wiki/MinimumRequirements#amd64)。旧 Linux 2.6.32～3.1 的 `go123` 构建未加入：lazyclash 自身 Go 1.26 已要求 Linux 3.2 以上。ARM32、MIPS、其他 Linux 架构仍未扩大支持范围。
-- 正式版从 `version.txt` 固定版本号，以构建命名规则下载文件。版本文本与文件均经过用户明确选择的下载方式，没有 GitHub Release API 或摘要查询回退。当前不校验上游预期摘要；下载信任包含所选加速站，HTTP 前缀也没有 HTTPS 的传输保护。
-- Alpha 发布移动 `Prerelease-Alpha` tag 并删除旧资产，文件名带 hash。当前仍只检查 Alpha 版本；未来实现升级时需要单独处理固定文件名及旧资源删除的竞态，不能悄悄改用新 latest。无需为了比较 hash 引入 commit 历史 API。
+- 正式版从 `checksums.txt` 固定版本号，以构建命名规则下载文件。版本文本与文件均经过用户明确选择的下载方式，没有 GitHub Release API 或摘要查询回退。当前不校验上游预期摘要；下载信任包含所选加速站，HTTP 前缀也没有 HTTPS 的传输保护。
 
-参考 [Clash Verge Rev v2.5.9 core_upgrade.rs](https://github.com/clash-verge-rev/clash-verge-rev/blob/v2.5.9/src-tauri/src/feat/core_upgrade.rs) 的版本文本、资源命名、有限下载和执行版本验证策略。本项目保留已有 CPU 能力选择、独立只读检查、明确确认升级、文件锁、下载器、安装记录和恢复日志。Verge 的构建脚本随 Tauri sidecar 打包内核与应用内升级属于不同链路；本次没有为 lazyclash 内置内核，也没有引入 Tauri 应用更新签名。
+参考 [Clash Verge Rev v2.5.9 core_upgrade.rs](https://github.com/clash-verge-rev/clash-verge-rev/blob/v2.5.9/src-tauri/src/feat/core_upgrade.rs) 的版本文本、资源命名、有限下载和执行版本验证策略。本项目保留已有 CPU 能力选择、独立只读检查、明确确认升级、文件锁、下载器、安装记录和恢复日志。Verge 的构建脚本随 Tauri sidecar 打包内核与应用内升级属于不同链路；lazyclash 内置的内核只用于首次安装，也没有引入 Tauri 应用更新签名。
 
 安装后计算的本地 SHA256 只用于后续文件修改检测、事务保护与恢复材料身份核对，不作为独立的上游真实性证明。gzip CRC 检查传输/压缩内容的自洽性，`-v` 检查可执行文件自报的版本；不将它们描述为官方摘要或签名校验。

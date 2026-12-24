@@ -71,7 +71,7 @@ func releaseFixture(t *testing.T, script, mode string) *http.Client {
 		archive.WriteString("tampered")
 	}
 	return &http.Client{Transport: transportFunc(func(req *http.Request) (*http.Response, error) {
-		const base = "https://github.com/lazyclash/lazyclash/releases/download/v1.2.3/"
+		const base = "https://github.com/tailscale-lan/lazyclash/releases/download/v1.2.3/"
 		body := archive.String()
 		switch req.URL.String() {
 		case base + "lazyclash_v1.2.3_SHA256SUMS":

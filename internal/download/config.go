@@ -157,7 +157,7 @@ func (c Config) validate(forSave bool) error {
 			// Unknown path components can themselves be private tokens.
 			for _, part := range strings.Split(u.Path, "/") {
 				switch part {
-				case "", "proxy", "github", "github.com", "gh", "cache", "MetaCubeX", "mihomo", "releases", "release", "download", "downloads":
+				case "", "proxy", "github", "github.com", "gh", "cache", "Hoxiee", "rain-core", "MetaCubeX", "mihomo", "releases", "release", "download", "downloads":
 				default:
 					return diag.New("diagnostic.preferences.privatePath", "use a public acceleration prefix without private path components to save it")
 				}

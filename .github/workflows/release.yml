@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   checks:
-    if: github.repository == 'lazyclash/lazyclash' && github.event.created
+    if: github.repository == 'tailscale-lan/lazyclash' && github.event.created
     uses: ./.github/workflows/ci.yml
 
   draft:
@@ -42,7 +42,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
+      # GitHub does not attest builds of private personal repositories.
       - name: Attest the six client release assets
+        if: ${{ !github.event.repository.private }}
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           create-storage-record: false

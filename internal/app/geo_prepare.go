@@ -258,6 +258,9 @@ func (a *App) stageGeoSeed(ctx context.Context, kind, canonical, live, stage str
 			}
 		}
 	}
+	if a.Bundle != nil && a.Bundle.HasGeo(kind) {
+		return geoSeedResult{name: canonical, err: a.Bundle.ExtractGeo(ctx, kind, filepath.Join(stage, canonical), progress)}
+	}
 	download := a.DownloadGeo
 	if download == nil {
 		download = geodata.Download

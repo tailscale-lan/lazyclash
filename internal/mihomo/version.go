@@ -172,11 +172,21 @@ func compareNumber(left, right string) int {
 	return strings.Compare(left, right)
 }
 
+func rainBuild(v semanticVersion) bool { return len(v.pre) > 0 && v.pre[0] == "rain" }
+
 func compareSemanticVersions(left, right semanticVersion) int {
 	for i := range left.core {
 		if difference := compareNumber(left.core[i], right.core[i]); difference != 0 {
 			return difference
 		}
+	}
+	// Rain Core tags its patch series v<upstream>-rain.<N>. It builds on the
+	// upstream release, so it orders after it instead of before it.
+	if l, r := rainBuild(left), rainBuild(right); l != r {
+		if l {
+			return 1
+		}
+		return -1
 	}
 	if len(left.pre) == 0 && len(right.pre) != 0 {
 		return 1

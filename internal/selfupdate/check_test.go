@@ -24,7 +24,7 @@ func (f transportFunc) RoundTrip(req *http.Request) (*http.Response, error) { re
 func fixtureClient(t *testing.T, status int, headers http.Header, body string) *http.Client {
 	t.Helper()
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		if req.Method != http.MethodGet || req.URL.Path != "/repos/lazyclash/lazyclash/releases/latest" ||
+		if req.Method != http.MethodGet || req.URL.Path != "/repos/tailscale-lan/lazyclash/releases/latest" ||
 			req.Header.Get("Authorization") != "" || req.UserAgent() != "lazyclash" ||
 			req.Header.Get("Accept") != "application/vnd.github+json" || req.URL.RawQuery != "" {
 			t.Error("unexpected request for public release metadata")
@@ -85,7 +85,7 @@ func TestClientCheckUsesOfficialTagAndSafeShortNotes(t *testing.T) {
 	testutil.NoError(t, err)
 	got := check(t.Context(), "v1.0.0", endpoint, fixtureClient(t, http.StatusOK, nil, string(raw)))
 	if got.Status != Newer || got.Latest != "v1.1.0" ||
-		got.URL != "https://github.com/lazyclash/lazyclash/releases/tag/v1.1.0" {
+		got.URL != "https://github.com/tailscale-lan/lazyclash/releases/tag/v1.1.0" {
 		t.Fatalf("unexpected release: %+v", got)
 	}
 	if !strings.HasPrefix(got.Notes, "Highlights\n- 新功能\n- <b>plain text</b> still plain\n") ||

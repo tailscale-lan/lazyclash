@@ -56,6 +56,7 @@ func TestUpdateProfileDescriptionOnlyChangesMetadata(t *testing.T) {
 
 func TestFullProfilePinsAppliedContentAndCustomRules(t *testing.T) {
 	a, svc := installedApp(t)
+	testutil.NoError(t, a.SetCoreSetting(t.Context(), "bypass-china", "off"))
 	addFixtureProfile(t, a, "current")
 	path := fixtureFile(t, "profile.yaml", []byte("proxies: [{name: node-one, type: socks5, server: example.invalid, port: 1080}]\nproxy-groups: [{name: PROXY, type: select, proxies: [node-one, DIRECT]}]\nrules: ['MATCH,PROXY']\n"))
 	testutil.NoError(t, addTestSubscription(t.Context(), a, "saved", path))

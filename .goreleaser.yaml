@@ -8,6 +8,7 @@ snapshot:
 # A release keeps the tag's leading v in the binary and artifact names.
 before:
   hooks:
+    - python3 -B scripts/fetch-bundle.py amd64 arm64
     - 'python3 scripts/prepare-release.py "{{ if .IsSnapshot }}{{ .Version }}{{ else }}{{ .Tag }}{{ end }}"'
 
 builds:
@@ -16,6 +17,7 @@ builds:
     goarch: [amd64, arm64]
     goamd64: [v1]
     goarm64: [v8.0]
+    tags: [bundle]
     flags: [-trimpath, '-buildvcs={{ if .IsSnapshot }}auto{{ else }}false{{ end }}', -mod=readonly]
     ldflags:
       - '-X github.com/nelvko/lazyclash/internal/version.Current={{ if .IsSnapshot }}{{ .Version }}{{ else }}{{ .Tag }}{{ end }}'
@@ -45,7 +47,7 @@ checksum:
 # Disabling the changelog stage would also skip loading that file.
 release:
   github:
-    owner: lazyclash
+    owner: tailscale-lan
     name: lazyclash
   draft: true
   prerelease: auto
@@ -60,7 +62,7 @@ homebrew_casks:
   - repository:
       owner: nelvko
       name: homebrew-tap
-    homepage: https://github.com/lazyclash/lazyclash
+    homepage: https://github.com/tailscale-lan/lazyclash
     description: Terminal client for Mihomo on Linux
     custom_block: |-
       depends_on :linux

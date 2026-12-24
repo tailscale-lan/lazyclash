@@ -5,7 +5,7 @@ import re
 import sys
 
 
-PROJECT = "https://github.com/lazyclash/lazyclash"
+PROJECT = "https://github.com/tailscale-lan/lazyclash"
 ORIGINAL = "https://github.com/nelvko/lazyclash"
 
 # The first Cask predates both the transfer and the installation check.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fetch only the current public stable release. Never package a draft or a moving tag.
 set -euo pipefail
-repo=lazyclash/lazyclash
+repo=tailscale-lan/lazyclash
 tag=$1
 dest=$2
 [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]

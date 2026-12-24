@@ -20,10 +20,8 @@ func TestLatestVersionUsesSelectedTextRouteWithoutReleaseAPI(t *testing.T) {
 		body    string
 		want    string
 	}{
-		{mihomo.ChannelStable, stableVersionURL, "v1.19.33\n", "v1.19.33"},
-		{mihomo.ChannelStable, stableVersionURL, "1.19.33\r\n", "1.19.33"},
-		{mihomo.ChannelAlpha, alphaVersionURL, "alpha-69c1631\n", "alpha-69c1631"},
-		{mihomo.ChannelStable, stableVersionURL, "v2.0\n", "v2.0"},
+		{mihomo.ChannelStable, LatestURL, string(latestList("v1.19.35-rain.2")), "v1.19.35-rain.2"},
+		{mihomo.ChannelStable, LatestURL, strings.ReplaceAll(string(latestList("v1.19.33")), "\n", "\r\n"), "v1.19.33"},
 	} {
 		t.Run(string(test.channel)+"/"+test.want, func(t *testing.T) {
 			requests := 0
@@ -52,17 +50,18 @@ func TestLatestVersionRejectsInvalidResponsesWithoutRetainingBody(t *testing.T) 
 		name, media, body string
 		status            int
 	}{
+		{"prerelease", "text/plain", string(latestList("v1.19.35-rain.3-rc.1")), 200},
 		{"empty", "text/plain", " \r\n", 200},
 		{"html", "text/plain", "<html>private-token</html>", 200},
-		{"html-media", "text/html", "v1.19.33", 200},
-		{"json-media", "application/problem+json", "v1.19.33", 200},
+		{"html-media", "text/html", string(latestList("v1.19.33")), 200},
+		{"json-media", "application/problem+json", string(latestList("v1.19.33")), 200},
 		{"error-text", "text/plain", "NotFound", 200},
-		{"multiple", "text/plain", "v1.19.33\nv1.19.34", 200},
-		{"control", "text/plain", "v1.19.33\x1b[0m", 200},
-		{"path", "text/plain", "v1.19.33/../../private-token", 200},
-		{"nul", "text/plain", "v1.19.33\x00", 200},
-		{"long-token", "text/plain", "v" + strings.Repeat("1", 64), 200},
-		{"long-body", "text/plain", strings.Repeat("v", 300), 200},
+		{"multiple", "text/plain", string(latestList("v1.19.33")) + string(latestList("v1.19.34")), 200},
+		{"control", "text/plain", string(latestList("v1.19.33\x1b[0m")), 200},
+		{"path", "text/plain", string(latestList("v1.19.33/../../private-token")), 200},
+		{"nul", "text/plain", string(latestList("v1.19.33\x00")), 200},
+		{"long-token", "text/plain", string(latestList("v" + strings.Repeat("1", 64))), 200},
+		{"long-body", "text/plain", strings.Repeat("v", 70000), 200},
 		{"http-error", "text/html", "private-token", 503},
 		{"no-content", "text/plain", "", 204},
 	} {
@@ -75,17 +74,12 @@ func TestLatestVersionRejectsInvalidResponsesWithoutRetainingBody(t *testing.T) 
 			}
 		})
 	}
-	for _, channel := range []mihomo.Channel{mihomo.ChannelStable, mihomo.ChannelAlpha} {
-		body := "v1.19.33"
-		if channel == mihomo.ChannelStable {
-			body = "alpha-69c1631"
-		}
-		resolver := Resolver{HTTP: &http.Client{Transport: downloadTransportFunc(func(r *http.Request) (*http.Response, error) {
-			return fixtureResponse(r, 200, "text/plain", []byte(body)), nil
-		})}}
-		if _, err := resolver.LatestVersion(t.Context(), channel, download.Config{}); err == nil {
-			t.Fatal("cross-channel response accepted")
-		}
+	resolver := Resolver{HTTP: &http.Client{Transport: downloadTransportFunc(func(r *http.Request) (*http.Response, error) {
+		t.Fatal("the missing alpha channel caused a request")
+		return nil, nil
+	})}}
+	if _, err := resolver.LatestVersion(t.Context(), mihomo.ChannelAlpha, download.Config{}); err == nil {
+		t.Fatal("alpha channel accepted")
 	}
 }
 
@@ -93,10 +87,10 @@ func TestLatestVersionBoundsReading(t *testing.T) {
 	consumed := 0
 	resolver := Resolver{HTTP: &http.Client{Transport: downloadTransportFunc(func(r *http.Request) (*http.Response, error) {
 		response := fixtureResponse(r, 200, "text/plain", nil)
-		response.Body = &limitedProbeBody{Reader: *bytes.NewReader(bytes.Repeat([]byte("x"), 10000)), read: &consumed}
+		response.Body = &limitedProbeBody{Reader: *bytes.NewReader(bytes.Repeat([]byte("x"), 100000)), read: &consumed}
 		return response, nil
 	})}}
-	if _, err := resolver.LatestVersion(t.Context(), mihomo.ChannelStable, download.Config{}); err == nil || consumed != 257 {
+	if _, err := resolver.LatestVersion(t.Context(), mihomo.ChannelStable, download.Config{}); err == nil || consumed != 64<<10+1 {
 		t.Fatalf("response unbounded: read=%d err=%v", consumed, err)
 	}
 }
@@ -113,7 +107,7 @@ func TestLatestVersionTimeoutCancellationAndUnknownChannel(t *testing.T) {
 	}
 	ctx, cancel = context.WithCancel(t.Context())
 	cancel()
-	if _, err := resolver.LatestVersion(ctx, mihomo.ChannelAlpha, download.Config{}); !errors.Is(err, context.Canceled) {
+	if _, err := resolver.LatestVersion(ctx, mihomo.ChannelStable, download.Config{}); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cancellation lost: %v", err)
 	}
 	if _, err := resolver.LatestVersion(t.Context(), mihomo.ChannelUnknown, download.Config{}); err == nil {

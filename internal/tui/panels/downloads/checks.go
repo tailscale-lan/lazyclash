@@ -60,7 +60,7 @@ func (c *Checks) Start(ctx context.Context, backend Backend, id uint64, selectio
 				return Result{ID: id, Kind: "version", Err: err}
 			}
 			if check.LatestVersion == "" {
-				return Result{ID: id, Kind: "version", Err: diag.New("diagnostic.release.versionChoice", "choose latest or a stable Mihomo version such as v1.19.33")}
+				return Result{ID: id, Kind: "version", Err: diag.New("diagnostic.release.versionChoice", "choose latest or a stable Mihomo version such as v1.19.35-rain.2")}
 			}
 			target = check.LatestVersion
 		}

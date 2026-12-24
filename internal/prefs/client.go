@@ -18,6 +18,7 @@ type ClientSetting string
 
 const (
 	SubscriptionUserAgent      ClientSetting = "settings.app.userAgent"
+	SubscriptionHWID           ClientSetting = "settings.app.hwid"
 	SubscriptionTimeout        ClientSetting = "settings.app.timeout"
 	ManualDelayEndpoint        ClientSetting = "settings.app.delayURL"
 	ManualDelayTimeout         ClientSetting = "settings.app.delayTimeout"
@@ -33,6 +34,7 @@ const (
 // fields supplied by a subscription or used to generate a Mihomo config.
 type ClientSettings struct {
 	SubscriptionUserAgent      string `json:",omitempty"`
+	SubscriptionHWID           string `json:",omitempty"` // Empty derives it from this device.
 	SubscriptionTimeoutSeconds int    `json:",omitempty"`
 	ManualDelayURL             string `json:",omitempty"`
 	ManualDelayTimeoutSeconds  int    `json:",omitempty"`
@@ -89,6 +91,8 @@ func (p ClientSettings) Value(key ClientSetting) string {
 	switch key {
 	case SubscriptionUserAgent:
 		return p.SubscriptionUserAgent
+	case SubscriptionHWID:
+		return p.SubscriptionHWID
 	case SubscriptionTimeout:
 		if p.SubscriptionTimeoutSeconds != 0 {
 			return strconv.Itoa(p.SubscriptionTimeoutSeconds)
@@ -126,6 +130,8 @@ func (p ClientSettings) With(key ClientSetting, value string) (ClientSettings, e
 	switch key {
 	case SubscriptionUserAgent:
 		p.SubscriptionUserAgent = value
+	case SubscriptionHWID:
+		p.SubscriptionHWID = value
 	case SubscriptionTimeout:
 		p.SubscriptionTimeoutSeconds, err = parseTimeout(value, MaxSubscriptionSeconds)
 	case ManualDelayEndpoint:
@@ -150,6 +156,9 @@ func (p ClientSettings) normalized() (ClientSettings, error) {
 		return ClientSettings{}, err
 	}
 	p.SubscriptionUserAgent = ua
+	if p.SubscriptionHWID, err = profile.NormalizeHWID(p.SubscriptionHWID); err != nil {
+		return ClientSettings{}, err
+	}
 	if p.SubscriptionTimeoutSeconds < 0 || p.SubscriptionTimeoutSeconds > MaxSubscriptionSeconds {
 		return ClientSettings{}, invalidTimeout(MaxSubscriptionSeconds)
 	}

@@ -24,11 +24,11 @@ if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", version):
 
 ref = version if re.fullmatch(r"v\d+\.\d+\.\d+(?:-.*)?", version) else "HEAD"
 readme = Path("README.md").read_text(encoding="utf-8")
-raw = f"https://raw.githubusercontent.com/lazyclash/lazyclash/{ref}"
+raw = f"https://raw.githubusercontent.com/tailscale-lan/lazyclash/{ref}"
 for folder in ("docs/images/", ".github/assets/"):
     for prefix in ("](", 'src="'):
         readme = readme.replace(prefix + folder, f"{prefix}{raw}/{folder}")
-repo = f"https://github.com/lazyclash/lazyclash/blob/{ref}"
+repo = f"https://github.com/tailscale-lan/lazyclash/blob/{ref}"
 readme = readme.replace("](docs/", f"]({repo}/docs/")
 for page in ("README.en.md", "CHANGELOG.md"):
     readme = readme.replace(f'href="{page}"', f'href="{repo}/{page}"')
@@ -61,4 +61,5 @@ for module in sorted(modules):
         raise SystemExit(f"Missing dependency license for {name}")
     notices.append(name)
     notices.extend(path.read_text(encoding="utf-8") for path in files)
+notices.append(Path("internal/mihomo/bundle/NOTICE.txt").read_text(encoding="utf-8"))
 (output / "THIRD_PARTY_NOTICES.txt").write_text("\n\n".join(notices), encoding="utf-8")

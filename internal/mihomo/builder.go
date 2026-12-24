@@ -99,6 +99,12 @@ func build(opts BuildOptions, report *ConfigEditView) ([]byte, error) {
 	if err := validateReferences(cfg); err != nil {
 		return nil, err
 	}
+	// Add these after validation so its errors keep the numbering of the user's rules.
+	if opts.General.BypassChina == "on" {
+		if err := applyBypassChina(cfg, len(opts.Edits.Rules.Prepend)); err != nil {
+			return nil, err
+		}
+	}
 	if err := opts.applyListeners(cfg, policy.listeners); err != nil {
 		return nil, err
 	}

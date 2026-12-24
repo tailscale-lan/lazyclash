@@ -70,7 +70,7 @@ func (v View) Document(d modal.Document) (modal.Document, []modal.Action, string
 		if v.PreviewURL && inputErr == "" {
 			original := v.ReleaseURL
 			if original == "" {
-				original = "https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt"
+				original = "https://github.com/Hoxiee/rain-core/releases/latest/download/checksums.txt"
 			}
 			if value, err := v.Draft.Preview(original); err == nil {
 				d.Line(theme.Render(value, theme.Muted, theme.ModalBackground, false))

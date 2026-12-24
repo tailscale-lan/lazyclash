@@ -110,7 +110,7 @@ func (m *Model) queryCoreVersion(kind string, channel mihomo.Channel, operation 
 func readCoreVersion(ctx context.Context, backend Backend, channel mihomo.Channel, cfg download.Config, kind string) (app.CoreUpdateCheck, error) {
 	check, err := backend.CheckUpdate(ctx, channel, cfg)
 	if err == nil && kind == "install-check" && check.LatestVersion == "" {
-		err = diag.New("diagnostic.release.versionChoice", "choose latest or a stable Mihomo version such as v1.19.33")
+		err = diag.New("diagnostic.release.versionChoice", "choose latest or a stable Mihomo version such as v1.19.35-rain.2")
 	}
 	return check, err
 }

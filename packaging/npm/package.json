@@ -4,7 +4,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lazyclash/lazyclash.git"
+    "url": "git+https://github.com/tailscale-lan/lazyclash.git"
   },
   "homepage": "https://lazyclash.pages.dev/",
   "os": ["linux"],

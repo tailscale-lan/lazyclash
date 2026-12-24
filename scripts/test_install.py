@@ -23,7 +23,7 @@ from pty_driver import Screen
 ROOT = Path(__file__).resolve().parents[1]
 ONLINE = ROOT / "scripts/install-online.sh"
 OFFLINE = ROOT / "scripts/install.sh"
-RELEASES = "https://github.com/lazyclash/lazyclash/releases"
+RELEASES = "https://github.com/tailscale-lan/lazyclash/releases"
 VERSION = "v1.2.3"
 
 
@@ -74,7 +74,7 @@ test "$limit:$seconds" = 1:20
 test "$#" = 3
 case "$3" in
     */version.txt|*_SHA256SUMS) test "$timeout:$maxsize" = 30:65536 ;;
-    *.tar.gz) test "$timeout:$maxsize" = 1800:67108864 ;;
+    *.tar.gz) test "$timeout:$maxsize" = 1800:134217728 ;;
 esac
 printf '%s\\n' "$3" >> "$LOG"
 file="$RELEASE/${3##*/}"

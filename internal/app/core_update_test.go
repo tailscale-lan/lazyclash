@@ -117,8 +117,8 @@ func TestCheckUpdateComparesInstalledExecutableWithLatestVersion(t *testing.T) {
 		{"remote-newer", "v1.19.33", "v1.20.0", mihomo.ChannelStable, mihomo.UpdateAvailable},
 		{"local-newer", "v1.21.0", "v1.20.0", mihomo.ChannelStable, mihomo.UpdateAhead},
 		{"prefix-normalized", "1.20.0", "v1.20.0", mihomo.ChannelStable, mihomo.UpdateCurrent},
-		{"alpha-identical", "alpha-69c1631", "alpha-69c1631", mihomo.ChannelAlpha, mihomo.UpdateCurrent},
-		{"alpha-different", "alpha-fffffff", "alpha-0000000", mihomo.ChannelAlpha, mihomo.UpdateIncomparable},
+		{"upstream-to-rain", "v1.20.0", "v1.20.0-rain.1", mihomo.ChannelStable, mihomo.UpdateAvailable},
+		{"alpha-has-no-channel", "alpha-fffffff", "v1.20.0", mihomo.ChannelStable, mihomo.UpdateIncomparable},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			a, svc := updateFixture(t, tc.installed)

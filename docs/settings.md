@@ -21,11 +21,12 @@
 - **资源下载方式**用于 Mihomo 安装与更新、补齐默认 GEO 数据和检查 lazyClash 客户端更新。行末显示当前方式，默认为「直连」。点击或按 Enter 打开与安装向导共用的弹窗。用 ← / → 切换「直连」「GitHub 加速」「指定代理」，配置了环境代理或沿用此偏好时还可选「环境代理」。手动选择「GitHub 加速」时，客户端会沿用已保存的地址。没有可用地址时，输入框留空，请填写可信的镜像地址。命令行可用 `--download-method accelerated --acceleration-prefix <URL>` 指定。「指定代理」直接显示完整 URL，包括输入或粘贴的用户名和密码。含账号密码的地址仅供本次测试连接。「取消」丢弃草稿，「保存」将选择应用到当前实例。「测试连接」只探测 Mihomo 版本信息和安装包。
   - 在首次安装向导或「资源下载方式」中选择「GitHub 加速」后，点击「查看候选镜像地址」，或用 Tab 选中后按 Enter，即可在浏览器中打开对应语言的镜像列表。使用 SSH、以 root 身份运行、Linux 没有图形桌面或浏览器打开失败时，LazyClash 会在当前界面弹出完整的文档网址。选择「复制链接」后，可在本地浏览器中打开。按 Esc 或选择「返回」即可继续编辑原加速地址。弹窗和加速地址下方的复制按钮都通过 OSC 52 请求终端复制文档链接。
   - 通过在线脚本加速安装 lazyClash 后，当前实例首次安装 Mihomo 时会用最后选定的镜像查询版本、下载内核和补齐默认 GEO 数据。已有的下载设置优先。可在向导中换源，或用 `lazyclash core install --download-method direct` 单次直连。取消或失败后重试仍可沿用镜像，安装成功或手动保存下载方式后清除这次选择。用户实例与系统实例各自独立。
-- **高级设置**包含「订阅下载」和「代理延迟测试」。点击后打开统一弹窗，四个字段按分组排列，名称在左侧，输入框在右侧。
-- **订阅下载**包含默认 User-Agent 和下载超时。远程订阅优先使用自己指定的 User-Agent，其次使用此处的默认值，均未填写时使用内置请求头。默认值上限为 512 字节。新建或编辑远程订阅时，留空的 User-Agent 输入框会用灰色显示当前默认值。下载超时默认为 45 秒，可设为 1–300 秒。本地订阅文件不使用这些设置。
+- **高级设置**包含「订阅下载」和「代理延迟测试」。点击后打开统一弹窗，五个字段按分组排列，名称在左侧，输入框在右侧。
+- **订阅下载**包含默认 User-Agent、下载超时和 HWID。远程订阅优先使用自己指定的 User-Agent，其次使用此处的默认值，均未填写时使用内置请求头。默认值上限为 512 字节。新建或编辑远程订阅时，留空的 User-Agent 输入框会用灰色显示当前默认值。下载超时默认为 45 秒，可设为 1–300 秒。本地订阅文件不使用这些设置。
+  - **HWID** 随订阅请求发送 `x-hwid`、`x-device-os`、`x-ver-os` 和 `x-device-model`，供 Remnawave 等面板识别设备。留空时使用由 machine-id 计算的摘要，不发送原始 machine-id。读不到时生成随机值，保存在设置目录的 `hwid` 文件。可填 10–64 位字母、数字、`-` 或 `=` 自定义，填 `off` 不发送这四个请求头。面板拒绝设备时，导入和更新会提示原因并保留原订阅。内核自行下载的 Proxy Provider 不携带这些请求头。
 - **代理延迟测试**包含测试地址和每个节点的测试超时，适用于节点和代理组的手动测试。默认地址为 `https://www.gstatic.com/generate_204`，超时默认为 5 秒，可设为 1–60 秒。地址必须是完整的 HTTP(S) URL，不能包含账号密码或片段。内核自动健康检查的配置保持原样。同一节点的手动与自动检查使用相同 URL 时，内核会将结果记入同一份历史。
 
-点击「高级设置」后，统一弹窗同时显示「订阅下载」和「代理延迟测试」的四个字段。每个字段独占一行，名称在左侧，输入框在右侧。宽窗口使用搜索框同款的三行圆角边框，相邻字段共享边界行以压缩上下间距，矮窗口自动压缩为单行圆角输入框。默认 User-Agent 或测试地址输入框旁的 `ⓘ`，或聚焦后按 `F1`，可查看生效条件。按 Enter 移到下一项，最后一项按 Enter 或点击「保存」一起提交。按 Esc 或点击「取消」放弃全部修改。说明展开时，第一次按 Esc 只收起说明。输入框用占位文字展示默认值。清空并保存可恢复默认值。新值从下次请求起生效。修改「代理延迟测试」后，旧设置下仍在执行的测试结果会被丢弃。
+点击「高级设置」后，统一弹窗同时显示「订阅下载」和「代理延迟测试」的五个字段。每个字段独占一行，名称在左侧，输入框在右侧。宽窗口使用搜索框同款的三行圆角边框，相邻字段共享边界行以压缩上下间距，矮窗口自动压缩为单行圆角输入框。默认 User-Agent 或测试地址输入框旁的 `ⓘ`，或聚焦后按 `F1`，可查看生效条件。按 Enter 移到下一项，最后一项按 Enter 或点击「保存」一起提交。按 Esc 或点击「取消」放弃全部修改。说明展开时，第一次按 Esc 只收起说明。输入框用占位文字展示默认值。清空并保存可恢复默认值。新值从下次请求起生效。修改「代理延迟测试」后，旧设置下仍在执行的测试结果会被丢弃。
 
 「概览 → 站点延迟」默认提供 GitHub、Google、Cloudflare 和 Bilibili。自定义列表单独保存，已有的顺序和空列表都会保留。每次测试按当前路由访问对应站点，单站超时为 8 秒，与「代理延迟测试」相互独立。
 
@@ -114,7 +115,7 @@ lazyClash 在前置图标后留两格空白，实际显示大小仍由终端决�
 
 **从 v0.1.0 升级** · 仓库迁移后，旧版会拒绝版本接口的重定向。脚本安装的用户请用原账号重新运行安装脚本，系统安装请联系管理员。npm 和 Homebrew 用户请使用下表中的命令。v0.2.0 起，客户端直接查询新仓库。
 
-打开「关于」不会自动检查或安装更新。点击「检查更新」或按 `U` 才查询 [GitHub 最新稳定版](https://github.com/lazyclash/lazyclash/releases/latest)。有新版时先显示版本变化和简短发行说明，默认聚焦「关闭」。开发版和预发布版无法比较。「内核版本」和 `lazyclash core upgrade` 单独管理 [Mihomo 内核](core-updates.md)。
+打开「关于」不会自动检查或安装更新。点击「检查更新」或按 `U` 才查询 [GitHub 最新稳定版](https://github.com/tailscale-lan/lazyclash/releases/latest)。有新版时先显示版本变化和简短发行说明，默认聚焦「关闭」。开发版和预发布版无法比较。「内核版本」和 `lazyclash core upgrade` 单独管理 [Mihomo 内核](core-updates.md)。
 
 | 当前客户端来源 | 手动升级 |
 | --- | --- |
@@ -143,18 +144,20 @@ lazyClash 在前置图标后留两格空白，实际显示大小仍由终端决�
 
 ### 分发到 Homebrew 和 npm
 
-[分发工作流](../.github/workflows/distribute.yml)只在正式发布且版本为 Latest 时写入分发渠道。草稿、预发布版和旧版不会覆盖当前版本。手动从 master 运行仅预演，不推送或发布。Latest 仍为 v0.1.0 时，工作流从 master 构建 v0.2.0 候选包，对照现有 Tap 校验 Cask，并在两种架构上从临时 npm 仓库安装。旧版由迁移前的仓库签发，不使用旧版附件进行分发。后续预演使用已验签的当前 Latest。若发布时未设为 Latest，之后单独修改 Latest 不会再触发发布事件。
+现有的 npm 包名和 Homebrew Tap 属于上游，本仓库默认不运行分发工作流。需要分发时，先更换包名和 Tap，再设置 Actions 变量 `DISTRIBUTE_CHANNELS=true`。以下为上游流程。
 
-- Homebrew 从该标签的成功构建中获取 `homebrew-<标签>`，核对 GitHub 来源证明、两个 Linux 归档、Cask 下载地址和 SHA256。从 v0.1.0 升级时允许把主页及两个归档地址迁到 `lazyclash/lazyclash`，并加入固定的安装检查。之后只接受版本号和摘要变化。用仅授权 `nelvko/homebrew-tap` 的部署密钥 `HOMEBREW_TAP_KEY` 更新 `Casks/lazyclash.rb`。构建附件过期或模板变化时需要手动复核。
+[分发工作流](../.github/workflows/distribute.yml)只在正式发布且版本为 Latest 时写入分发渠道。草稿、预发布版和旧版不会覆盖当前版本。手动从 main 运行仅预演，不推送或发布。Latest 仍为 v0.1.0 时，工作流从 master 构建 v0.2.0 候选包，对照现有 Tap 校验 Cask，并在两种架构上从临时 npm 仓库安装。旧版由迁移前的仓库签发，不使用旧版附件进行分发。后续预演使用已验签的当前 Latest。若发布时未设为 Latest，之后单独修改 Latest 不会再触发发布事件。
+
+- Homebrew 从该标签的成功构建中获取 `homebrew-<标签>`，核对 GitHub 来源证明、两个 Linux 归档、Cask 下载地址和 SHA256。从 v0.1.0 升级时允许把主页及两个归档地址迁到 `tailscale-lan/lazyclash`，并加入固定的安装检查。之后只接受版本号和摘要变化。用仅授权 `nelvko/homebrew-tap` 的部署密钥 `HOMEBREW_TAP_KEY` 更新 `Casks/lazyclash.rb`。构建附件过期或模板变化时需要手动复核。
 - npm 保留 `npm install -g lazyclash`。从 v0.2.0 起，主包用 `optionalDependencies` 精确锁定同版本的 `@nelvko/lazyclash-linux-x64` 和 `@nelvko/lazyclash-linux-arm64`。npm 只安装当前架构的二进制。禁用可选依赖时用 `npm install -g lazyclash --include=optional` 重装。v0.1.0 已发布，仍包含两种架构。
 
 安装脚本、Homebrew 的 `preflight` 和 npm 全局安装的 `preinstall` 会检查 PATH 和常用安装目录。若发现已有命令，默认阻止新增副本。npm 禁用安装脚本时，仅在通过 npm 入口启动交互界面时提示。确需在不同路径并存时，可为安装进程设置 `LAZYCLASH_ALLOW_MULTIPLE=1`（管道安装时传给 `sh`）。脚本始终拒绝覆盖符号链接。
 
 首次发布分包时，用 `python3 scripts/pack-npm.py <标签> <已验签附件目录> <输出目录>` 生成三个包，输出目录需已存在。核对账号和作用域，先在两种 Linux 环境完成本地安装验收。正式发布时运行 `scripts/publish-npm.sh <标签> <输出目录>`，先发布两个公开架构包，逐一核验 npm 的 SHA-512，再发布主包。重试时只接受与本地包完整性一致的已发布版本。不能覆盖同名同版本的包。
 
-首次分包若还没有架构包或未配置发布权限，请保留手动发布流程。三个包都要在 npm 配置 [GitHub Trusted Publisher](https://docs.npmjs.com/trusted-publishers/)，仓库为 `lazyclash/lazyclash`，工作流为 `distribute.yml`，允许 `npm publish`。全部配置完成后再设置 Actions 变量 `NPM_TRUSTED_PUBLISHING=true`，后续正式版在本地包双架构测试通过后用 OIDC 发布。
+首次分包若还没有架构包或未配置发布权限，请保留手动发布流程。三个包都要在 npm 配置 [GitHub Trusted Publisher](https://docs.npmjs.com/trusted-publishers/)，仓库为 `tailscale-lan/lazyclash`，工作流为 `distribute.yml`，允许 `npm publish`。全部配置完成后再设置 Actions 变量 `NPM_TRUSTED_PUBLISHING=true`，后续正式版在本地包双架构测试通过后用 OIDC 发布。
 
-[渠道验收](../.github/workflows/verify-channel.yml)可从 master 独立复跑。指定 Latest 的完整标签，选择 `homebrew` 或 `npm` 验证公开安装。`npm-local` 用回环地址上的临时仓库验收未发布的包，检查实际下载了主包和唯一匹配的架构包。公开安装仍需分别验证 `homebrew` 和 `npm`。测试在原生 Linux amd64 和 arm64 上重复安装，核对二进制摘要、版本、更新来源、TUI 启动和卸载后数据保留。
+[渠道验收](../.github/workflows/verify-channel.yml)可从 main 独立复跑。指定 Latest 的完整标签，选择 `homebrew` 或 `npm` 验证公开安装。`npm-local` 用回环地址上的临时仓库验收未发布的包，检查实际下载了主包和唯一匹配的架构包。公开安装仍需分别验证 `homebrew` 和 `npm`。测试在原生 Linux amd64 和 arm64 上重复安装，核对二进制摘要、版本、更新来源、TUI 启动和卸载后数据保留。
 
 ## 内核配置
 
@@ -196,11 +199,14 @@ lazyClash 在前置图标后留两格空白，实际显示大小仍由终端决�
 | 设置项 | 新实例默认值 | 用途 |
 | --- | --- | --- |
 | IPv6 | 开 | 控制 Mihomo 的 IPv6 支持。TUN 开启时显示「开启（TUN 强制）」，关闭后恢复已保存的开关。 |
+| 绕过中国 | 开 | 规则模式下，中国大陆的域名和 IP 直接连接。升级前创建的实例默认关闭。 |
 | TCP 并发 | 关 | 同一域名解析出多个 IP 时并发尝试 TCP 连接，采用最先连通的地址。对应 `tcp-concurrent`。 |
 | TCP Keep Alive | 开 | 在一个弹窗中一起保存开关、首次探测前的空闲时间及探测间隔。两项时间默认均为 15 秒。 |
 | 统一延迟 | 关 | 测试节点延迟时再发一次请求，成功时采用这次请求的耗时，以减少初次握手的影响。 |
 
 「TCP Keep Alive」的两个时间均按秒填写正整数。留空或关闭开关时保留已保存的值。运行中的代理监听需要重启才能采用新值时，确认页会列出开关和两个时间，并提示活动连接将中断。默认聚焦「返回编辑」，明确选择「应用并重启」后才会写入并重启。[Mihomo 全局配置](https://wiki.metacubex.one/config/general/) · [延迟测试实现](https://github.com/MetaCubeX/mihomo/blob/v1.19.33/adapter/adapter.go#L237-L262) · [并发拨号实现](https://github.com/MetaCubeX/mihomo/blob/v1.19.33/component/dialer/dialer.go#L296-L327)
+
+「绕过中国」在最终配置中加入 `GEOSITE,cn,DIRECT` 和 `GEOIP,CN,DIRECT,no-resolve`，位于自己添加的前置规则之后、订阅规则之前。兜底的 `MATCH` 之前再加入 `GEOIP,CN,DIRECT`，解析域名后判断归属地。因此它优先于订阅中针对国内域名的规则，包括广告拦截规则。需要例外时，在订阅的「覆写 → 规则」中添加前置规则。没有节点的配置不受影响。全局和直连模式不使用规则。
 
 #### DNS 覆写
 

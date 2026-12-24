@@ -57,7 +57,7 @@ func sourceTimeout(err error) bool {
 }
 
 // ReadSource reads a local file or fetches a subscription without using ambient proxy settings.
-func ReadSource(ctx context.Context, source, userAgent string, timeout time.Duration, httpClient *http.Client) (Source, error) {
+func ReadSource(ctx context.Context, source, userAgent string, device Device, timeout time.Duration, httpClient *http.Client) (Source, error) {
 	if IsRemoteSource(source) {
 		req, err := http.NewRequestWithContext(ctx, "GET", source, nil)
 		if err != nil || req.URL.Hostname() == "" {
@@ -67,6 +67,7 @@ func ReadSource(ctx context.Context, source, userAgent string, timeout time.Dura
 			userAgent = DefaultSourceUserAgent()
 		}
 		req.Header.Set("User-Agent", userAgent)
+		device.apply(req.Header)
 		tr := http.DefaultTransport.(*http.Transport).Clone()
 		tr.Proxy = nil
 		defer tr.CloseIdleConnections()
@@ -104,6 +105,9 @@ func ReadSource(ctx context.Context, source, userAgent string, timeout time.Dura
 			return Source{}, safe
 		}
 		defer resp.Body.Close()
+		if err := deviceRefusal(resp.Header); err != nil {
+			return Source{}, err
+		}
 		if resp.StatusCode != 200 {
 			return Source{}, diag.New("diagnostic.source.http", "subscription download failed (HTTP %d)", resp.StatusCode)
 		}

@@ -2,7 +2,7 @@
 
 Linux 提供两种独立实例：普通用户使用 user scope，root 使用 system scope。`sudo lazyclash` 选择 root 实例，不复制或切换原用户配置。普通用户授权当前 UID 的 TUN，root 明确确认整机 TUN。同一网络命名空间内管理权独占。范围与权限见 [服务 scope](service-scopes.md)。项目未发行，不增加旧 unit、manifest、目录布局或命令的兼容层。
 
-lazyclash 的可执行程序入口位于根目录。`make build` 构建程序，`make package` 通过 [GoReleaser](../.goreleaser.yaml) 生成 Linux amd64/arm64 快照归档和 SHA256SUMS。正式发行使用同一配置，将完整 Git 标签注入 `internal/version.Current`。`version` 统一处理发行标签校验和客户端稳定版比较。开发版展示使用 `Display()`，从 Go 嵌入的 Git 元数据读取提交号和工作区修改标记。升级、TUN 校验和订阅请求使用纯版本号。[在线安装器](https://github.com/lazyclash/lazyclash.github.io/blob/master/scripts/install.sh) 下载并校验指定版本的归档，再调用包内的[用户安装脚本](../scripts/install.sh)。归档还包含客户端和独立 README。Cobra 子命令集中在 `internal/cli`。
+lazyclash 的可执行程序入口位于根目录。`make build` 构建程序，`make package` 通过 [GoReleaser](../.goreleaser.yaml) 生成 Linux amd64/arm64 快照归档和 SHA256SUMS。正式发行使用同一配置，将完整 Git 标签注入 `internal/version.Current`。`version` 统一处理发行标签校验和客户端稳定版比较。开发版展示使用 `Display()`，从 Go 嵌入的 Git 元数据读取提交号和工作区修改标记。升级、TUN 校验和订阅请求使用纯版本号。[在线安装器](../scripts/install-online.sh) 下载并校验指定版本的归档，再调用包内的[用户安装脚本](../scripts/install.sh)。归档还包含客户端和独立 README。Cobra 子命令集中在 `internal/cli`。
 
 ```text
 main.go                  程序入口与退出码
@@ -210,7 +210,7 @@ systemd 从同一次 `systemctl show` 读取 `MainPID`、`ExecMainPID` 和 `Exec
 
 未安装时，`tui/inline_install.go` 在概览页显示内核安装表单，复用 wizard 的检查、解析、预检与安装状态机。`wizard.inline` 与管理弹窗互斥，页面导航、焦点、滚动仍由概览管理；后台结果不会抢夺其他页面焦点。首屏只读查询最新稳定版，明确点击安装后才继续下载。摘要与编辑视图共享安装参数，平台和服务管理由当前实例确定。卡内按文件记录传输进度、活动时间与终态。安装包的可续传前缀按实例保存，重试时用 Range 和强 ETag 的 If-Range 校验响应。安装完成后保留结果卡。服务停止时默认聚焦「启动内核」。按 Esc 可收起结果卡，保持服务状态不变。「启动内核」复用概览的服务启动操作，仅在该次操作成功且最新快照确认内核运行后收起结果卡。设置页和安装向导共用下载弹窗。`download.Config` 将直连、GitHub 加速、指定代理或环境代理应用到版本查询、安装包探测及下载。弹窗单独维护草稿，后端成功保存之后才更新使用中的方式。
 
-latest 安装和升级检查从官方 `version.txt` 固定稳定标签，指定版本安装直接固定用户输入的标签；再由 `release.Resolver` 按设备能力构造资源 URL，并以有限 Range 请求探测兼容候选。Mihomo 的安装和升级不请求 GitHub Release API；独立的 [lazyclash 客户端更新检查](settings.md#lazyclash-客户端更新与发布) 只在手动触发后查询自身的公开发行信息。下载器检查响应、大小、gzip 完整性和精确可执行版本，应用层继续负责配置验证、事务发布与回滚；不提供上游预期摘要或签名验证。本地安装记录中的摘要用于文件变化和恢复身份检测，不能冒充上游真实性证明。
+latest 安装和升级检查从 Rain Core 的 `checksums.txt` 固定稳定标签，首次安装优先使用[内置内核](core-updates.md#内置内核与离线首装)，指定版本安装直接固定用户输入的标签；再由 `release.Resolver` 按设备能力构造资源 URL，并以有限 Range 请求探测兼容候选。Mihomo 的安装和升级不请求 GitHub Release API；独立的 [lazyclash 客户端更新检查](settings.md#lazyclash-客户端更新与发布) 只在手动触发后查询自身的公开发行信息。下载器检查响应、大小、gzip 完整性和精确可执行版本，应用层继续负责配置验证、事务发布与回滚；不提供上游预期摘要或签名验证。本地安装记录中的摘要用于文件变化和恢复身份检测，不能冒充上游真实性证明。
 
 ## 终端代理集成
 

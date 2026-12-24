@@ -26,7 +26,7 @@ func TestAboutRestoresFocusAndDrawer(t *testing.T) {
 		}
 		before, scroll, drawer := m.focus, m.scroll, m.sidebarOpen
 		m, _ = clickTarget(t, m, "logo")
-		if m.about == nil || !strings.Contains(m.View().Content, "github.com/lazyclash/lazyclash") || m.clientUpdate.request != nil || m.busy {
+		if m.about == nil || !strings.Contains(m.View().Content, "github.com/tailscale-lan/lazyclash") || m.clientUpdate.request != nil || m.busy {
 			t.Fatalf("%d: logo did not open local About", width)
 		}
 		m, _ = update(m, key("7"), key("s"), key("Z"))

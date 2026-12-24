@@ -3,7 +3,7 @@ name: Linux amd64 acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [main]
     paths:
       - '.github/workflows/amd64.yml'
       - 'scripts/verify-amd64.sh'
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   debian:
-    if: github.repository == 'lazyclash/lazyclash' && github.ref == 'refs/heads/master'
+    if: github.repository == 'tailscale-lan/lazyclash' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

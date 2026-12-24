@@ -38,8 +38,16 @@ func (a *App) SetCoreSetting(ctx context.Context, key, value string) error {
 		}
 		previous := m.CoreSettings
 		m.CoreSettings = next
-		cfg, err := mihomo.WithGeneralSettings(base.raw, next, m.TUN)
-		if err != nil {
+		var cfg []byte
+		if previous.BypassChina != next.BypassChina {
+			// These rules cannot be told apart from identical subscription rules
+			// in the deployed YAML. Rebuild from the applied inputs instead.
+			built, err := a.buildAppliedRecipe(ctx, m)
+			if err != nil {
+				return err
+			}
+			cfg, m.EditNotices = built.config, built.notices
+		} else if cfg, err = mihomo.WithGeneralSettings(base.raw, next, m.TUN); err != nil {
 			return err
 		}
 		candidate, err := a.checkCoreChange(ctx, m, cfg)

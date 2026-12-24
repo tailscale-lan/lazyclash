@@ -23,6 +23,7 @@ go.work.sum
 # Project build and test artifacts
 /bin
 /mihomo
+/internal/mihomo/bundle/assets/
 /.test-artifacts
 /.build-volume
 

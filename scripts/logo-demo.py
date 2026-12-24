@@ -54,9 +54,9 @@ def locate_logo(terminal, height):
 def open_and_close_about(terminal, origin):
     x, y = origin
     terminal.send(("\x1b[<0;%d;%dM\x1b[<0;%d;%dm" % (x + 1, y + 1, x + 1, y + 1)).encode())
-    terminal.wait("github.com/lazyclash/lazyclash")
+    terminal.wait("github.com/tailscale-lan/lazyclash")
     terminal.send(b"q")
-    terminal.wait_absent("github.com/lazyclash/lazyclash")
+    terminal.wait_absent("github.com/tailscale-lan/lazyclash")
 
 
 def capture(binary, output, size):

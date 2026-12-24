@@ -233,7 +233,7 @@ PY
 python3 "$work/pty-smoke.py" --binary "$app" --home "$e2e_home" --service-name "$service_name" --mode empty --output "$work/pty-empty.txt"
 [[ ! -e "$e2e_home/installation" && ! -e "$unit" && ! -L "$unit" ]]
 
-# Exercise actual version.txt and the package probe through the TUI's draft.
+# Exercise actual checksums.txt and the package probe through the TUI's draft.
 # These are production network requests, without a fake download backend.
 python3 "$work/pty-smoke.py" --binary "$app" --home "$e2e_home" --service-name "$service_name" --mode download-network --download-method "$download_method" --output "$work/pty-download-network.txt"
 [[ ! -e "$e2e_home/installation" && ! -e "$unit" && ! -L "$unit" ]]
@@ -416,7 +416,7 @@ print("Same-version reuse and explicit reinstall preserved the running process")
 PY
 
 # Exercise the separate read-only check and restarting upgrade against official
-# version.txt, release files and real systemd. Restore the fixture's old disk
+# checksums.txt, release files and real systemd. Restore the fixture's old disk
 # binary explicitly; the still-running process already uses that version.
 lp core install --bin "$work/mihomo-old" > /dev/null
 lp core upgrade --check --download-method "$download_method" > "$work/core-check.json"

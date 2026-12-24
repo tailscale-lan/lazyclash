@@ -5,49 +5,56 @@
 </p>
 
 <p align="center">
-  <strong>A terminal client for <a href="https://github.com/MetaCubeX/mihomo">Mihomo</a></strong><br>
+  <strong>A terminal client for <a href="https://github.com/Hoxiee/rain-core">Rain Core</a> (Mihomo)</strong><br>
   Bring a familiar <strong>GUI</strong> experience to your terminal.
 </p>
 
 <p align="center">
-  <a href="https://lazyclash.pages.dev/en/#demo">Try the demo</a> ·
-  <a href="https://lazyclash.pages.dev/en/guide/start/">Get started</a> ·
+  <a href="https://lazyclash.pages.dev/en/#demo">Upstream demo</a> ·
+  <a href="https://lazyclash.pages.dev/en/guide/start/">Upstream guide</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="README.md">简体中文</a>
 </p>
 
 [![lazyclash overview showing proxy settings, site latency, and live traffic. Click to try the interactive demo](.github/assets/terminal-en.png)](https://lazyclash.pages.dev/en/#demo)
 
+This project is based on [lazyclash](https://github.com/lazyclash/lazyclash) and makes these changes:
+
+- **Core**: [Rain Core](https://github.com/Hoxiee/rain-core) replaces the official Mihomo builds for installs and upgrades.
+- **Offline first install**: the binary embeds the core and four GEO databases, so the first install needs no network.
+- **Bypass China**: Chinese domains and IPs connect directly. On by default for new installs. Change it in **Settings → Core Settings → Net & DNS**.
+- **HWID**: subscription downloads identify the device, as required by panels with device limits such as Remnawave. Change it in **Settings → General → Advanced Settings**, or enter `off` to disable it.
+
 ## Installation
 
-Choose one of the following methods to install lazyclash on Linux (amd64 or arm64).
+Linux on amd64 and arm64 is supported. The `lazyclash` packages on npm and Homebrew are the upstream version and do not include these changes.
 
 ### Online installation
 
+This requires the repository to be public and to have a stable release.
+
 ```sh
-curl -fsSL https://lazyclash.pages.dev/en/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/scripts/install-online.sh | sh
 ```
 
 ### Install via a mirror
 
 ```sh
-curl -fsSL https://lazyclash.pages.dev/en/install.sh | sh -s -- --mirror https://gh-proxy.org/
+curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/scripts/install-online.sh | sh -s -- --mirror https://gh-proxy.org/
 ```
 
-### npm
+### Build from source
+
+You need Go, Python 3 and make. The build downloads and verifies the embedded files. You can then copy the binary to an offline machine.
 
 ```sh
-npm install -g lazyclash
-```
-
-### Homebrew
-
-```sh
-brew install --cask nelvko/tap/lazyclash
+make build                # current architecture, writes bin/lazyclash
+make build GOARCH=arm64   # another architecture
+make build-lite           # no embedded core; the first install downloads it
 ```
 
 ## First launch
 
 1. Run `lazyclash`. If you used the install script and your shell can't find the command, run `~/.local/bin/lazyclash`.
-2. Follow the wizard to install Mihomo, then import a subscription URL or a local YAML file.
+2. Follow the wizard to install the built-in core, then import a subscription URL or a local YAML file.
 3. Return to **Overview** and select **Start** under **Core Status**.

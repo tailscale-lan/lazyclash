@@ -23,6 +23,9 @@ func (m *Model) clientPreferenceFieldSpec(key prefs.ClientSetting) clientPrefere
 	case prefs.SubscriptionUserAgent:
 		spec.rule = m.tr("settings.app.userAgent.limit", prefs.MaxDefaultUserAgentBytes)
 		spec.help = m.tr(string(key) + ".hint")
+	case prefs.SubscriptionHWID:
+		spec.rule = m.tr("settings.app.hwid.limit")
+		spec.help = m.tr(string(key) + ".hint")
 	case prefs.SubscriptionTimeout:
 		spec.rule = m.tr("settings.app.timeoutRange", prefs.MaxSubscriptionSeconds, prefs.DefaultSubscriptionSeconds)
 	case prefs.ManualDelayEndpoint:
@@ -73,11 +76,11 @@ func (m *Model) renderPreferenceForm(base string) (string, []layout.Region) {
 
 func (m *Model) renderAdvancedPreferenceForm(base string) (string, []layout.Region) {
 	width, available := min(80, m.width), m.modalHeight()
-	if width < 36 || available < 13 {
+	if width < 36 || available < 14 {
 		return m.renderModalNotice(m.resizeDialogMessage())
 	}
 	inner := width - 2*widget.DialogPadding
-	framed := width >= 56 && available >= 20
+	framed := width >= 56 && available >= 22
 	specs := make([]clientPreferenceFieldSpec, 0, len(m.clientSetting.keys))
 	labelMin := 1
 	for _, key := range m.clientSetting.keys {
@@ -93,12 +96,13 @@ func (m *Model) renderAdvancedPreferenceForm(base string) (string, []layout.Regi
 
 	var body layout.Block
 	for i, spec := range specs {
-		if i == 0 || i == 2 {
+		first := i == 0 || spec.key == string(prefs.ManualDelayEndpoint)
+		if first {
 			if i > 0 && !framed {
 				body.Blank()
 			}
 			group := settings.SubscriptionsID
-			if i == 2 {
+			if i > 0 {
 				group = settings.DelayID
 			}
 			body.Lines = append(body.Lines, theme.Render(m.tr(group), theme.Accent, modalBackground, false))
@@ -123,7 +127,7 @@ func (m *Model) renderAdvancedPreferenceForm(base string) (string, []layout.Regi
 			input = m.textFormFieldRounded(string(spec.key), &m.clientSetting.inputs[i], inputWidth, m.clientSetting.invalid == string(spec.key))
 		}
 		field := widget.Join(1, label, input)
-		if framed && i%2 == 1 {
+		if framed && !first {
 			previous := specs[i-1]
 			body.Lines[len(body.Lines)-1] = m.advancedPreferenceSeparator(labelWidth, inputWidth, previous.key, m.clientSetting.invalid == previous.key)
 			for j := range field.Targets {

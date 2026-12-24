@@ -3,6 +3,8 @@ package release
 import (
 	"compress/gzip"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"io"
 	"net/http"
@@ -143,12 +145,56 @@ func transferRelease(ctx context.Context, dest string, source string, expectedSi
 	if _, err = archive.Seek(archiveStart, io.SeekStart); err != nil {
 		return err
 	}
+	if err := unpack(ctx, dest, archive, expectedVersion, download.Progress{Downloaded: n, Total: total}, report); err != nil {
+		return err
+	}
+	report(download.Progress{Stage: "done", Downloaded: n, Total: total, Detail: "Mihomo release downloaded and checked"})
+	return nil
+}
+
+// Unpack installs an archive that is already on this machine. The digest covers
+// the archive bytes and is checked before the executable is ever run.
+func Unpack(ctx context.Context, dest string, archive io.ReadSeeker, release Info, digest string, progress func(download.Progress)) error {
+	if err := validRelease(release); err != nil {
+		return err
+	}
+	if _, err := os.Lstat(dest); err == nil {
+		return diag.New("diagnostic.download.noReplace", "refusing to replace an existing binary")
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	report := func(p download.Progress) {
+		if progress != nil {
+			progress(p)
+		}
+	}
+	h := sha256.New()
+	size, err := io.Copy(h, io.LimitReader(archive, MaxArchiveSize+1))
+	if err != nil {
+		return err
+	}
+	if size != release.Size || hex.EncodeToString(h.Sum(nil)) != digest {
+		return diag.New("diagnostic.download.invalidArchive", "Mihomo release archive is invalid")
+	}
+	if _, err := archive.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	stored := download.Progress{Stage: "download", Downloaded: size, Total: size, Detail: "Using the core bundled with lazyclash"}
+	report(stored)
+	if err := unpack(ctx, dest, archive, release.Version, stored, report); err != nil {
+		return err
+	}
+	report(download.Progress{Stage: "done", Downloaded: size, Total: size, Detail: "Bundled Mihomo release checked"})
+	return nil
+}
+
+func unpack(ctx context.Context, dest string, archive io.Reader, expectedVersion string, size download.Progress, report func(download.Progress)) error {
 	gz, err := gzip.NewReader(archive)
 	if err != nil {
 		return diag.New("diagnostic.download.invalidArchive", "Mihomo release archive is invalid")
 	}
 	defer gz.Close()
-	report(download.Progress{Stage: "extract", Downloaded: n, Total: total, Detail: "Extracting and checking gzip integrity"})
+	report(download.Progress{Stage: "extract", Downloaded: size.Downloaded, Total: size.Total, Detail: "Extracting and checking gzip integrity"})
 	out, err := os.CreateTemp(filepath.Dir(dest), ".mihomo-binary-*")
 	if err != nil {
 		return err
@@ -175,7 +221,7 @@ func transferRelease(ctx context.Context, dest string, source string, expectedSi
 	if err = out.Close(); err != nil {
 		return err
 	}
-	report(download.Progress{Stage: "verify", Downloaded: n, Total: total, Detail: "Verifying Mihomo executable"})
+	report(download.Progress{Stage: "verify", Downloaded: size.Downloaded, Total: size.Total, Detail: "Verifying Mihomo executable"})
 	version, err := mihomo.BinaryVersion(ctx, out.Name())
 	if err != nil {
 		return err
@@ -189,6 +235,5 @@ func transferRelease(ctx context.Context, dest string, source string, expectedSi
 	if err = os.Link(out.Name(), dest); err != nil {
 		return diag.New("diagnostic.download.commit", "commit downloaded Mihomo: %w", err)
 	}
-	report(download.Progress{Stage: "done", Downloaded: n, Total: total, Detail: "Mihomo release downloaded and checked"})
 	return nil
 }

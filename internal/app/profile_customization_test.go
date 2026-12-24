@@ -33,6 +33,8 @@ func customRulesApp(t *testing.T, installed bool) (*App, *fakeService, string) {
 	var svc *fakeService
 	if installed {
 		a, svc = installedApp(t)
+		// These tests compare the exact rules of a subscription and its edits.
+		testutil.NoError(t, a.SetCoreSetting(t.Context(), "bypass-china", "off"))
 	} else {
 		a, svc = testApp(t)
 	}

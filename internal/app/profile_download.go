@@ -27,7 +27,7 @@ type profileDownload struct {
 // has the configured timeout; cancellation of the operation stops both.
 func (a *App) fetchProfileSource(ctx context.Context, request profileSourceUpdate) (profileDownload, error) {
 	if !profile.IsRemoteSource(request.address) {
-		source, err := profile.ReadSource(ctx, request.address, "", 0, nil)
+		source, err := profile.ReadSource(ctx, request.address, "", profile.Device{}, 0, nil)
 		if err == nil {
 			err = mihomo.ValidateSource(source.Raw)
 		}
@@ -44,8 +44,12 @@ func (a *App) fetchProfileSource(ctx context.Context, request profileSourceUpdat
 	if ua == "" {
 		ua = saved.Client.UserAgent()
 	}
+	device, err := profile.LocalDevice(saved.Client.SubscriptionHWID, a.SettingsDir)
+	if err != nil {
+		return profileDownload{}, err
+	}
 	read := func(client *http.Client) (profile.Source, error) {
-		return profile.ReadSource(ctx, request.address, ua, saved.Client.Timeout(), client)
+		return profile.ReadSource(ctx, request.address, ua, device, saved.Client.Timeout(), client)
 	}
 	var result profileDownload
 	if !request.proxyUpdates {

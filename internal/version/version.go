@@ -12,7 +12,7 @@ const (
 	development = "dev"
 
 	// Repository identifies the public release source independently of the Go module path.
-	Repository = "lazyclash/lazyclash"
+	Repository = "tailscale-lan/lazyclash"
 	ProjectURL = "https://github.com/" + Repository
 )
 

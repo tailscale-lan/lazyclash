@@ -83,7 +83,7 @@ func TestBootstrapVerificationAndCleanup(t *testing.T) {
 set -eu
 test "$1" = -qfsSL
 while [ "$1" != --output ]; do shift; done
-test "$3" = https://github.com/lazyclash/lazyclash/releases/download/v1.2.3/lazyclash_linux_arm64.sha256
+test "$3" = https://github.com/tailscale-lan/lazyclash/releases/download/v1.2.3/lazyclash_linux_arm64.sha256
 test -s reply
 cat reply > "$2"
 `)

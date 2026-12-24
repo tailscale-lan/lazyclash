@@ -21,6 +21,7 @@ type CoreUpdateCheck struct {
 	Channel             mihomo.Channel      `json:"channel"`
 	Status              mihomo.UpdateStatus `json:"status"`
 	CheckedAt           time.Time           `json:"checkedAt"`
+	Bundled             bool                `json:"bundled,omitempty"`
 	InstalledError      string              `json:"installedError,omitempty"`
 	InstalledDiagnostic error               `json:"-"`
 	guard, seal         string
@@ -55,7 +56,8 @@ func (a *App) CheckUpdate(ctx context.Context, channel mihomo.Channel, cfg downl
 	installedChannel := mihomo.ChannelForVersion(check.InstalledVersion)
 	if channel == "" {
 		channel = installedChannel
-		if check.Status == mihomo.UpdateNotInstalled || check.Status == mihomo.UpdateUnavailable {
+		// Rain Core has no alpha channel. Offer its stable release for review.
+		if channel == mihomo.ChannelAlpha || check.Status == mihomo.UpdateNotInstalled || check.Status == mihomo.UpdateUnavailable {
 			channel = mihomo.ChannelStable
 		}
 	}
@@ -63,6 +65,14 @@ func (a *App) CheckUpdate(ctx context.Context, channel mihomo.Channel, cfg downl
 	if channel == mihomo.ChannelUnknown {
 		check.Status = mihomo.UpdateIncomparable
 	} else {
+		if a.Bundle != nil && check.Status == mihomo.UpdateNotInstalled {
+			// Offer the embedded core at once instead of waiting for a network
+			// that may only become reachable after this installation.
+			check.LatestVersion, check.Bundled = a.Bundle.Core().Version, true
+			check.CheckedAt = time.Now().UTC()
+			check.seal = a.updateSeal(check)
+			return check, nil
+		}
 		query := a.QueryLatest
 		if query == nil {
 			query = (release.Resolver{}).LatestVersion

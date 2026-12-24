@@ -23,7 +23,7 @@ import (
 
 func TestInstallCLIUsesVersionTextAndReleaseFilesWithoutGitHubAPI(t *testing.T) {
 	const version = "v1.20.0"
-	const official = "https://github.com/MetaCubeX/mihomo/releases/"
+	const official = "https://github.com/Hoxiee/rain-core/releases/"
 	assetPath := "/" + official + "download/" + version + "/mihomo-linux-arm64-" + version + ".gz"
 	geoFiles := []struct {
 		remote, local string
@@ -54,8 +54,8 @@ func TestInstallCLIUsesVersionTextAndReleaseFilesWithoutGitHubAPI(t *testing.T) 
 		requests = append(requests, r.URL.Path)
 		mu.Unlock()
 		switch r.URL.Path {
-		case "/" + official + "latest/download/version.txt":
-			_, _ = fmt.Fprintln(w, version)
+		case "/" + official + "latest/download/checksums.txt":
+			_, _ = fmt.Fprintf(w, "%064d  ./mihomo-linux-arm64-%s.gz\n", 0, version)
 		case assetPath:
 			w.Header().Set("Content-Type", "application/gzip")
 			w.Header().Set("ETag", etag)
@@ -124,7 +124,7 @@ func TestInstallCLIUsesVersionTextAndReleaseFilesWithoutGitHubAPI(t *testing.T) 
 	downloadedDuringPreflight := fullDownloads
 	preflight := append([]string(nil), requests...)
 	mu.Unlock()
-	if downloadedDuringPreflight != 0 || len(preflight) != 2 || preflight[0] != "/"+official+"latest/download/version.txt" || preflight[1] != assetPath {
+	if downloadedDuringPreflight != 0 || len(preflight) != 2 || preflight[0] != "/"+official+"latest/download/checksums.txt" || preflight[1] != assetPath {
 		t.Fatalf("unexpected dry run traffic: %v", preflight)
 	}
 	run(true, "--core-version", version)

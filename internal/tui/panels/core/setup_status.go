@@ -59,7 +59,7 @@ func (w *Model) CanInstall(unavailable bool, route, saved download.Config) bool 
 	if w.Step != Source || !w.SourceReady(unavailable) {
 		return false
 	}
-	return w.LocalMode || route.ValidateForSave() == nil && (w.Specific || w.UpdateCheck.LatestVersion != "" || route != saved.Normalized())
+	return w.LocalMode || w.UsesBundle() || route.ValidateForSave() == nil && (w.Specific || w.UpdateCheck.LatestVersion != "" || route != saved.Normalized())
 }
 
 func CompactSetup(width, columns, rows int) bool {

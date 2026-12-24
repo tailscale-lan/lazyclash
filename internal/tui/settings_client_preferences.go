@@ -49,6 +49,7 @@ func (m *Model) openAdvancedSettings() tea.Cmd {
 	return m.openClientPreferences(settings.AdvancedID, []prefs.ClientSetting{
 		prefs.SubscriptionUserAgent,
 		prefs.SubscriptionTimeout,
+		prefs.SubscriptionHWID,
 		prefs.ManualDelayEndpoint,
 		prefs.ManualDelayTimeout,
 	})
@@ -64,6 +65,9 @@ func (m *Model) openClientPreferences(id string, keys []prefs.ClientSetting) tea
 		input := textinput.New()
 		input.CharLimit = 8192
 		input.Placeholder = clientSettingPlaceholders[key]
+		if key == prefs.SubscriptionHWID {
+			input.Placeholder = m.tr("settings.app.hwid.auto")
+		}
 		input.SetValue(m.snapshot.ClientSettings.Value(key))
 		d.inputs[i] = input
 	}

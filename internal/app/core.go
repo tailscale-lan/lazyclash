@@ -54,10 +54,23 @@ func (a *App) ResolveRelease(ctx context.Context, selection string, cfg download
 	if selection == "" {
 		selection = "latest"
 	}
+	if a.Bundle != nil {
+		core := a.Bundle.Core()
+		// A first installation must work offline. The same version needs no
+		// second copy from the network either.
+		if selection == core.Version || selection == "latest" && a.coreAbsent() {
+			return core, nil
+		}
+	}
 	if a.Resolve != nil {
 		return a.Resolve(ctx, selection, cfg)
 	}
 	return (release.Resolver{}).Resolve(ctx, selection, cfg)
+}
+
+func (a *App) coreAbsent() bool {
+	_, err := os.Lstat(filepath.Join(a.Home, "installation"))
+	return errors.Is(err, os.ErrNotExist)
 }
 
 func (a *App) TestReleaseFile(ctx context.Context, asset release.Info, cfg download.Config) error {
@@ -297,6 +310,12 @@ func (a *App) installCoreLocked(ctx context.Context, fresh InstallPlan, cfg down
 		os.Remove(partial)
 		report("download", "Copying the selected local Mihomo binary")
 		err = copyBinary(ctx, fresh.Local, newBin)
+	} else if fresh.Release.Bundled {
+		os.Remove(partial)
+		if a.Bundle == nil {
+			return result, diag.New("diagnostic.bundle.changed", "the bundled core differs from the reviewed version; prepare installation again")
+		}
+		err = a.Bundle.ExtractCore(ctx, newBin, fresh.Release, progress)
 	} else if a.DownloadRelease != nil {
 		err = a.DownloadRelease(ctx, newBin, fresh.Release, cfg, progress)
 	} else {

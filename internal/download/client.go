@@ -72,7 +72,7 @@ func envValue(names ...string) string {
 // EnvironmentStatus reports whether an HTTPS GitHub request would use an
 // environment proxy. It never returns its URL or credentials.
 func EnvironmentStatus() (string, error) {
-	const endpoint = "https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt"
+	const endpoint = "https://github.com/Hoxiee/rain-core/releases/latest/download/checksums.txt"
 	req, _ := http.NewRequest(http.MethodGet, endpoint, nil)
 	proxy, err := environmentProxy()(req)
 	if err != nil {

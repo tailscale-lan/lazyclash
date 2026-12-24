@@ -18,13 +18,16 @@ import (
 	"github.com/nelvko/lazyclash/internal/mihomo"
 )
 
-const releaseFiles = "https://github.com/MetaCubeX/mihomo/releases/download/"
+// Repository publishes Rain Core, a drop-in Mihomo build with the same flags,
+// configuration and controller API. Asset names follow the upstream scheme.
+const Repository = "Hoxiee/rain-core"
+const releaseFiles = "https://github.com/" + Repository + "/releases/download/"
 
 // MaxArchiveSize bounds compressed downloads and installation disk estimates.
 const MaxArchiveSize = 64 << 20
 const probeLimit = 4096
 
-var stableTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
+var stableTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+(-rain\.[0-9]+)?$`)
 var probeRange = regexp.MustCompile(`^bytes 0-([0-9]+)/([0-9]+|\*)$`)
 
 type Info struct {
@@ -33,6 +36,7 @@ type Info struct {
 	URL      string `json:"url"`
 	Size     int64  `json:"size"` // Observed HTTP transfer size; zero means unknown.
 	Platform string `json:"platform"`
+	Bundled  bool   `json:"bundled,omitempty"` // Embedded in this client; no request is needed.
 }
 
 // Resolver exposes HTTP and architecture seams for local fixtures. Production
@@ -79,6 +83,10 @@ func releaseAssets(version, arch string, amd64Level int) ([]string, error) {
 	// Upstream is retiring compatible; both it and v1 use GOAMD64=v1.
 	return append(candidates, asset, "mihomo-linux-amd64-compatible-"+version+".gz"), nil
 }
+
+// AssetURL is the public address of a release asset.
+func AssetURL(version, asset string) string { return releaseFiles + version + "/" + asset }
+
 func (r Resolver) client(cfg download.Config, timeout time.Duration) (*http.Client, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
@@ -109,7 +117,7 @@ func (r Resolver) Resolve(ctx context.Context, selection string, cfg download.Co
 		version = "v" + version
 	}
 	if !stableTag.MatchString(version) {
-		return Info{}, diag.New("diagnostic.release.versionChoice", "choose latest or a stable Mihomo version such as v1.19.33")
+		return Info{}, diag.New("diagnostic.release.versionChoice", "choose latest or a stable Mihomo version such as v1.19.35-rain.2")
 	}
 	amd64Level := r.AMD64Level
 	if r.Arch == "" && amd64Level == 0 {
@@ -127,7 +135,7 @@ func (r Resolver) Resolve(ctx context.Context, selection string, cfg download.Co
 		defer client.CloseIdleConnections()
 	}
 	for _, asset := range candidates {
-		release := Info{Version: version, Asset: asset, URL: releaseFiles + version + "/" + asset, Platform: "linux/" + arch}
+		release := Info{Version: version, Asset: asset, URL: AssetURL(version, asset), Platform: "linux/" + arch}
 		size, missing, err := probeFile(ctx, client, release.URL, cfg)
 		if err != nil {
 			return Info{}, err
@@ -153,7 +161,7 @@ func validRelease(r Info) error {
 	if err != nil || r.Platform != "linux/"+arch || !matched {
 		return diag.New("diagnostic.release.platformMismatch", "release asset does not match its Linux platform")
 	}
-	if r.URL != releaseFiles+r.Version+"/"+r.Asset {
+	if r.URL != AssetURL(r.Version, r.Asset) {
 		return diag.New("diagnostic.release.unofficialURL", "release file URL is not the expected official GitHub asset")
 	}
 	if r.Size < 0 || r.Size > MaxArchiveSize {

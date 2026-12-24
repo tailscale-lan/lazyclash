@@ -15,10 +15,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The npm and Homebrew names belong to upstream. Rename the packages and the tap
+  # before setting the DISTRIBUTE_CHANNELS variable in this repository.
   latest:
     if: >-
-      github.repository == 'lazyclash/lazyclash' &&
-      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+      github.repository == 'tailscale-lan/lazyclash' && vars.DISTRIBUTE_CHANNELS == 'true' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'release' && !github.event.release.prerelease && !github.event.release.draft))
     runs-on: ubuntu-latest
     outputs:
@@ -30,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PUBLISHED: ${{ github.event.release.tag_name }}
         run: |
-          tag=$(gh api repos/lazyclash/lazyclash/releases/latest --jq .tag_name)
+          tag=$(gh api repos/tailscale-lan/lazyclash/releases/latest --jq .tag_name)
           [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           # The original release was signed under the previous repository identity.
           # Never use its assets as inputs to the new distribution pipeline.
@@ -123,7 +125,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- Casks/lazyclash.rb; then exit 0; fi
-          test "$(gh api repos/lazyclash/lazyclash/releases/latest --jq .tag_name)" = "$TAG"
+          test "$(gh api repos/tailscale-lan/lazyclash/releases/latest --jq .tag_name)" = "$TAG"
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "chore: update lazyclash to $TAG" -- Casks/lazyclash.rb
           git push origin HEAD:master
@@ -167,7 +169,7 @@ jobs:
         run: |
           scripts/channel-assets.sh "$TAG" "$RUNNER_TEMP/release"
           python3 scripts/pack-npm.py "$TAG" "$RUNNER_TEMP/release" "$RUNNER_TEMP"
-          test "$(gh api repos/lazyclash/lazyclash/releases/latest --jq .tag_name)" = "$TAG"
+          test "$(gh api repos/tailscale-lan/lazyclash/releases/latest --jq .tag_name)" = "$TAG"
       - name: Publish and verify both platform packages before the launcher
         run: scripts/publish-npm.sh "$TAG" "$RUNNER_TEMP"
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- 内核改为 [Rain Core](https://github.com/Hoxiee/rain-core)，不再提供 Alpha 渠道检查。
+- 程序内置内核和 GEO 数据库，首次安装无需联网。
+- 新增「绕过中国」，国内域名和 IP 直连。新安装默认开启，已有安装保持关闭。
+- 下载订阅时发送 HWID，支持限制设备数的面板。可在「高级设置」中自定义或关闭。
+
+- Use [Rain Core](https://github.com/Hoxiee/rain-core) as the core. The Alpha channel check is gone.
+- Embed the core and GEO databases, so the first install needs no network.
+- Add Bypass China to connect Chinese domains and IPs directly. On for new installs, off for existing ones.
+- Send an HWID with subscription downloads for panels that limit devices. Customize or disable it in Advanced Settings.
+
 ## v0.2.0
 
 - 简化首次安装，支持断点续传和重复安装检测。首次安装 Mihomo 可沿用安装脚本选定的镜像。

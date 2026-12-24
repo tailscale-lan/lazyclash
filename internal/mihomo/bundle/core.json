@@ -1,0 +1,15 @@
+{
+  "version": "v1.19.35-rain.2",
+  "core": {
+    "amd64": {
+      "name": "mihomo-linux-amd64-v1-v1.19.35-rain.2.gz",
+      "sha256": "76d362376bb59827d75a1124851555da90f471caa1a4165730ea9e8ac5f82165",
+      "size": 23384399
+    },
+    "arm64": {
+      "name": "mihomo-linux-arm64-v1.19.35-rain.2.gz",
+      "sha256": "fc91f082fa2fbad84bce731d33cad50182296d093e06237d9bd0bf9923ed163b",
+      "size": 21207667
+    }
+  }
+}

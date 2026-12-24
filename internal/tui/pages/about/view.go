@@ -75,8 +75,12 @@ func (m *Model) render() {
 				footer.Lines = append(footer.Lines, style(tagline, p.soft, p.bg))
 			}
 		}
-		if m.height >= 8 && m.width >= len(project) {
-			footer.Lines = append(footer.Lines, style(project, p.soft, p.bg))
+		address := project
+		if m.width < len(address) {
+			address = strings.TrimPrefix(address, "https://")
+		}
+		if m.height >= 8 && m.width >= len(address) {
+			footer.Lines = append(footer.Lines, style(address, p.soft, p.bg))
 		}
 		if m.height >= 13 {
 			footer.Blank()

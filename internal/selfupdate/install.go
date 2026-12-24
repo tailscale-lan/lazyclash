@@ -25,8 +25,8 @@ import (
 )
 
 const (
-	maxArchive = 64 << 20
-	maxBinary  = 128 << 20
+	maxArchive = 128 << 20 // The archive embeds Rain Core and GEO databases.
+	maxBinary  = 256 << 20
 )
 
 var (

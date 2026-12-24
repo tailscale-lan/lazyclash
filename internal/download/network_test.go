@@ -20,9 +20,9 @@ import (
 
 func TestDownloadMethodsRouteEveryURLConsistently(t *testing.T) {
 	for _, original := range []string{
-		"https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt",
-		"https://api.github.com/repos/MetaCubeX/mihomo/releases/tags/v1.2.3",
-		"https://github.com/MetaCubeX/mihomo/releases/download/v1.2.3/mihomo.gz",
+		"https://github.com/Hoxiee/rain-core/releases/latest/download/checksums.txt",
+		"https://api.github.com/repos/Hoxiee/rain-core/releases/tags/v1.2.3",
+		"https://github.com/Hoxiee/rain-core/releases/download/v1.2.3/mihomo.gz",
 	} {
 		for _, cfg := range []Config{{}, {Method: MethodDirect}, {Method: MethodEnvironment}, {Method: MethodProxy, ProxyURL: "http://proxy.example:1080"}, {Method: MethodAccelerated, Prefix: "  https://prefix.example/cache///  "}} {
 			want := original

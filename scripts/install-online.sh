@@ -504,7 +504,7 @@ download() {
     case "$3" in
         version) limit=128 ;;
         checksum) limit=$transfer_limit; source='' ;;
-        archive) transfer_limit=$((64 * 1024 * 1024)); limit=$transfer_limit; timeout=1800 ;;
+        archive) transfer_limit=$((128 * 1024 * 1024)); limit=$transfer_limit; timeout=1800 ;;
     esac
     offset=0
     expected=0
@@ -686,7 +686,7 @@ main() {
     work=$(mktemp -d "$HOME/.lazyclash-install.XXXXXXXX")
     trap cleanup EXIT
     trap 'exit 1' HUP INT TERM
-    releases=https://github.com/lazyclash/lazyclash/releases
+    releases=https://github.com/tailscale-lan/lazyclash/releases
     if [ "$#" -eq 0 ]; then
         download "$releases/latest/download/version.txt" "$work/version.txt" version
         version=$(cat "$work/version.txt")

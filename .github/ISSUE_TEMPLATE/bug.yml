@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For security issues, [request a private contact](https://github.com/lazyclash/lazyclash/security/policy) without sharing details.
+        For security issues, [request a private contact](https://github.com/tailscale-lan/lazyclash/security/policy) without sharing details.
         Remove credentials, URLs and personal information. Do not upload raw logs or configs.
         安全问题请先索取私下联系方式，不要公开细节。请移除凭据、订阅地址和个人信息，不要上传原始日志或配置。
   - type: textarea

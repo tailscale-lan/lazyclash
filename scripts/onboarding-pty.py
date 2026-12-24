@@ -688,10 +688,10 @@ def exercise_options(terminal, output, name, labels, args):
     terminal.key(b"\r")
     for _ in range(12):
         settle(terminal)
-        if "version.txt" in terminal.screen.text():
+        if "checksums.txt" in terminal.screen.text():
             break
         terminal.key(b"\x1b[B")
-    terminal.wait("version.txt")
+    terminal.wait("checksums.txt")
     capture(terminal, output, name + "-network-url-preview", args)
     terminal.key(b"\x1b[Z")  # Copy guide URL
     terminal.key(b"\x1b[Z")  # View mirror URLs

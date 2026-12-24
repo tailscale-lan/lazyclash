@@ -28,6 +28,10 @@ func releaseFixture(t *testing.T, version string) (Info, []byte) {
 	r := Info{Version: version, Asset: asset, URL: releaseFiles + version + "/" + asset, Platform: "linux/arm64", Size: int64(archive.Len())}
 	return r, archive.Bytes()
 }
+func latestList(version string) []byte {
+	hash := strings.Repeat("0", 64)
+	return []byte(hash + "  ./mihomo-darwin-arm64-" + version + ".gz\n" + hash + "  ./mihomo-linux-arm64-" + version + ".gz\n")
+}
 func fixtureResponse(r *http.Request, status int, media string, body []byte) *http.Response {
 	headers := make(http.Header)
 	if media != "" {
@@ -52,13 +56,13 @@ func TestResolveLatestAndSpecificUseOnlySelectedVersionAndFileRoutes(t *testing.
 	for _, cfg := range []download.Config{{}, {Method: download.MethodEnvironment}, {Method: download.MethodAccelerated, Prefix: "https://accelerator.invalid/"}} {
 		t.Run(cfg.Method, func(t *testing.T) {
 			var requests []string
-			versionURL, _ := cfg.URL(stableVersionURL)
+			versionURL, _ := cfg.URL(LatestURL)
 			fileURL, _ := cfg.URL(expected.URL)
 			resolver := Resolver{Arch: "arm64", HTTP: &http.Client{Transport: downloadTransportFunc(func(r *http.Request) (*http.Response, error) {
 				requests = append(requests, r.URL.String())
 				switch r.URL.String() {
 				case versionURL:
-					return fixtureResponse(r, 200, "text/plain", []byte("v1.2.3\n")), nil
+					return fixtureResponse(r, 200, "text/plain", latestList("v1.2.3")), nil
 				case fileURL:
 					if r.Header.Get("Range") != "bytes=0-4095" || r.Header.Get("Accept-Encoding") != "identity" {
 						t.Error("file availability did not use a bounded unencoded probe")
@@ -94,10 +98,10 @@ func TestResolveRejectsNonStableVersionsBeforeFileRequest(t *testing.T) {
 		}
 	}
 	resolver := Resolver{Arch: "arm64", HTTP: &http.Client{Transport: downloadTransportFunc(func(r *http.Request) (*http.Response, error) {
-		if r.URL.String() != stableVersionURL {
+		if r.URL.String() != LatestURL {
 			t.Fatalf("non-stable latest caused file request: %s", r.URL)
 		}
-		return fixtureResponse(r, 200, "text/plain", []byte("v2.0\n")), nil
+		return fixtureResponse(r, 200, "text/plain", latestList("v2.0")), nil
 	})}}
 	if _, err := resolver.Resolve(t.Context(), "latest", download.Config{}); err == nil {
 		t.Fatal("accepted latest without a stable release tag")
@@ -326,9 +330,9 @@ func TestAcceleratedInstallRoutesVersionAndAllFileRequestsThroughOnePrefix(t *te
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requestPaths <- r.URL.Path
 		switch r.URL.Path {
-		case "/proxy/" + stableVersionURL:
+		case "/proxy/" + LatestURL:
 			w.Header().Set("Content-Type", "text/plain")
-			_, _ = io.WriteString(w, release.Version+"\n")
+			_, _ = w.Write(latestList(release.Version))
 		case "/proxy/" + release.URL:
 			w.Header().Set("Content-Type", "application/gzip")
 			_, _ = w.Write(archive)
@@ -352,7 +356,7 @@ func TestAcceleratedInstallRoutesVersionAndAllFileRequestsThroughOnePrefix(t *te
 	for len(requestPaths) > 0 {
 		requests = append(requests, <-requestPaths)
 	}
-	want := []string{"/proxy/" + stableVersionURL, "/proxy/" + release.URL, "/proxy/" + release.URL, "/proxy/" + release.URL}
+	want := []string{"/proxy/" + LatestURL, "/proxy/" + release.URL, "/proxy/" + release.URL, "/proxy/" + release.URL}
 	if !slices.Equal(requests, want) {
 		t.Fatalf("installation did not use only version text + fixed file: %v", requests)
 	}

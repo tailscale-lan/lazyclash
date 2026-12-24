@@ -196,7 +196,7 @@ def main():
             terminal.settle()
             if "Package connection: Failed" in terminal.screen.text():
                 raise AssertionError("Real remote package connection failed")
-            # Testing a draft may query version.txt and probe an official file,
+            # Testing a draft may query checksums.txt and probe an official file,
             # but cannot deploy files, install a unit or start the core.
             if (home / "installation").exists() or list(home.glob(".install-*")) or list(home.glob(".core-stage-*")):
                 raise AssertionError("Connection testing created installation files")

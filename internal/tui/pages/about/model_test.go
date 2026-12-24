@@ -46,7 +46,7 @@ func TestAboutTerminalSizesAndFallback(t *testing.T) {
 						t.Fatalf("%v: target out of bounds: %+v", size, hit)
 					}
 				}
-				if w >= 40 && (!strings.Contains(view.Content, version.Display()) || !strings.Contains(view.Content, project)) {
+				if w >= 40 && (!strings.Contains(view.Content, version.Display()) || !strings.Contains(view.Content, strings.TrimPrefix(project, "https://"))) {
 					t.Fatalf("missing project information: %v", size)
 				}
 				if w == 24 && version.IsDev() {

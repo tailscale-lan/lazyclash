@@ -151,6 +151,8 @@ macOS 上可将 `sha256sum` 换成 `shasum -a 256`。`make build`、`go install 
 
 在 Git 仓库中执行 `make build` 后，检查 `./bin/lazyclash --version` 和 `./bin/lazyclash -v` 输出相同，且与 `./bin/lazyclash about | head -n 1` 中的版本一致。开发版显示 `dev (提交号前八位)`，构建时有未提交改动应带 `-dirty`。使用 `-buildvcs=false` 构建开发版时，三处均回退为 `dev`。
 
+`make package` 会下载要内置的内核和 GEO 数据库，需要联网。私有的个人仓库不生成来源证明。
+
 每个归档都带有项目的 `LICENSE` 和 `THIRD_PARTY_NOTICES.txt`。后者由打包脚本按两种 Linux 架构实际依赖的模块生成，包含 Go 标准库、替换后的 Ultraviolet 版本和依赖的许可声明。网站字体和图标的许可随站点构建为 `licenses.txt`。
 
 正式[发行流程](settings.md#lazyclash-客户端更新与发布)还需从草稿重新下载附件并重复校验。标签工作流会对六份附件生成 [GitHub 构建来源证明](https://github.com/actions/attest)，这一步发生在草稿阶段，证明元数据可能早于正式发布公开。仅在标签工作流成功后，使用有草稿访问权限的账号在下载目录运行以下命令。核对签名工作流为 `.github/workflows/release.yml`、源码提交为已批准的提交。快照不生成证明。
@@ -163,8 +165,8 @@ sha256sum -c "lazyclash_${version}_SHA256SUMS" || exit 1
 for asset in version.txt "lazyclash_${version}_SHA256SUMS" \
   lazyclash_linux_{amd64,arm64}.sha256 lazyclash_${version}_linux_{amd64,arm64}.tar.gz
 do
-  gh attestation verify "$asset" --repo lazyclash/lazyclash \
-    --signer-workflow lazyclash/lazyclash/.github/workflows/release.yml \
+  gh attestation verify "$asset" --repo tailscale-lan/lazyclash \
+    --signer-workflow tailscale-lan/lazyclash/.github/workflows/release.yml \
     --source-ref "refs/tags/$version" --source-digest "$approved_sha" --deny-self-hosted-runners || exit 1
 done
 ```
@@ -196,11 +198,11 @@ Zsh 场景使用临时 `ZDOTDIR`，在测试进程中跳过 Debian 和 Ubuntu �
 
 ```sh
 # 中文提示（默认）
-curl -fsSL https://lazyclash.pages.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/scripts/install-online.sh | sh
 # 英文提示
-curl -fsSL https://lazyclash.pages.dev/en/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/scripts/install-online.sh | sh -s -- --lang en
 # 指定版本时改用以下命令
-# curl -fsSL https://lazyclash.pages.dev/en/install.sh | sh -s -- v0.2.0
+# curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/scripts/install-online.sh | sh -s -- v0.2.0
 ```
 
 用 `python3 -m unittest discover -s scripts -p test_install.py` 在临时目录模拟断网和损坏的发行包。测试将脚本通过标准输入交给 `sh`，用独立的伪终端验证选择、重试、取消及校验失败后保留原程序。检查发行包下载时的进度条、速度、用时和预计剩余时间。换源后重新采样，续传只估算剩余字节。检查超过一小时的显示、未知总大小及连续 5 秒未收到数据时的占位符，完成时应移除预计时间。彩色终端中已下载部分为绿色，剩余部分为灰色，下载速度的数值和单位均为青色，预计剩余时间的数值为黄色。百分比、文件大小、标签、已用时间和占位符保持原色。检查 UTF-8 终端的部分填充和下载完成时的全绿进度条，确认响应未提供文件大小时仍显示已下载量和速度。直连 GitHub 时，将发行包限速到 128 KiB/s 以下并保持 8 秒，检查平均速度、分行列出的下载源和默认选项。在支持光标定位的终端分别检查 80×24、60×24 和 40×8。确认换源菜单只有 5 行，黄色标出低速提示，青色标出编号与输入位置。设置 `NO_COLOR=1` 后，进度仍应刷新，进度条和提示均无颜色。确认进度条或百分比在选项上方，输入编号后等待进度刷新，数字和光标仍在最后一行。直接回车或下载完成后，菜单应自动收起。忽略提示时下载应继续，按回车换源后只请求同一版本发行包的剩余字节。检查 `206` 响应的 `Content-Range` 与已下载位置和文件总大小一致，续传再次中断后使用新的偏移量。服务器忽略范围请求、返回 `416` 或分段不匹配时，应提示并从头下载。重新下载再次失败时，检查下次运行从两次下载中较大的有效偏移量继续。拼接后的文件必须通过原有 SHA256 校验。已选加速站或下载进度达到 90% 时不应出现低速提示。分别在英文和中文系统中验证两个入口的默认语言，检查 `--lang zh-Hans` 与 `--lang en` 覆盖入口的默认语言，提示语言一直延续到发行包内的安装脚本。自动化运行可传 `--non-interactive` 禁止询问和动态进度。显式指定加速站时使用 `sh install.sh --mirror https://gh-proxy.org/ v0.2.0`，只选择可信站点。
