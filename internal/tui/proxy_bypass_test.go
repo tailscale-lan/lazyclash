@@ -322,17 +322,29 @@ func TestBypassPreviewCondensesOnlyCompleteMatches(t *testing.T) {
 	}
 }
 
-func TestBypassLANActionTracksLayout(t *testing.T) {
+func TestBypassAddActionsTrackLayout(t *testing.T) {
 	for _, lang := range []string{i18n.Chinese, i18n.English} {
 		for _, size := range [][2]int{{40, 16}, {80, 24}, {160, 45}} {
 			m := bypassConfigModel(t, hostTUNBackend())
 			m.locale = i18n.New(lang)
 			m, _ = update(m, tea.WindowSizeMsg{Width: size[0], Height: size[1]})
-			m, _ = update(m, special(tea.KeyTab))
-			hit := findTarget(t, m, "bypass.lan")
+			m, _ = update(m, special(tea.KeyTab), special(tea.KeyTab))
+			hit := findTarget(t, m, "bypass.china")
 			line := ansi.Strip(strings.Split(m.screen, "\n")[hit.Y])
-			if !strings.Contains(ansi.Cut(line, hit.X, hit.X+hit.W), m.tr("bypass.lan")) ||
-				strings.Contains(line, "localhost") != (size[0] >= 80) {
+			if !strings.Contains(ansi.Cut(line, hit.X, hit.X+hit.W), m.tr("bypass.china")) || m.network.Focus != "bypass.china" {
+				t.Fatalf("%s/%v: misplaced China action %q", lang, size, line)
+			}
+			m, _ = click(m, hit)
+			m.activateNetwork("bypass.china") // A second activation adds nothing.
+			if value := m.network.Textarea(network.BypassField).Value(); value != strings.ReplaceAll(proxy.ChinaBypass, ",", "\n") {
+				t.Fatalf("%s/%v: China entries are %q", lang, size, value)
+			}
+			m.network.Focus = "bypass.lan"
+			m.network.Reveal = true
+			m.layout()
+			hit = findTarget(t, m, "bypass.lan")
+			line = ansi.Strip(strings.Split(m.screen, "\n")[hit.Y])
+			if !strings.Contains(ansi.Cut(line, hit.X, hit.X+hit.W), m.tr("bypass.lan")) {
 				t.Fatalf("%s/%v: misplaced LAN action %q", lang, size, line)
 			}
 			m, _ = click(m, hit)

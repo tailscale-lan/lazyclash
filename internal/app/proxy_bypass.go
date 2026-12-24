@@ -67,8 +67,8 @@ func (a *App) publishTerminalBypass(value string) error {
 	return err
 }
 
-// SaveBypassRules commits all three fields once. Both independent consumers
-// get a chance to synchronize even when one of them is unavailable.
+// SaveBypassRules commits all three fields once. Each independent consumer
+// gets a chance to synchronize even when another one is unavailable.
 func (a *App) SaveBypassRules(ctx context.Context, original, draft proxy.BypassRules) error {
 	next, _, err := draft.Normalized()
 	if err != nil {
@@ -92,6 +92,7 @@ func (a *App) SaveBypassRules(ctx context.Context, original, draft proxy.BypassR
 			}
 		}
 		var terminalErr, desktopErr error
+		coreErr := a.applyCoreBypass(ctx, next.CommonBypass)
 		if value := next.For(proxy.TerminalBypass); value != original.For(proxy.TerminalBypass) {
 			terminalErr = a.publishTerminalBypass(value)
 		}
@@ -102,7 +103,7 @@ func (a *App) SaveBypassRules(ctx context.Context, original, draft proxy.BypassR
 				desktopErr = sysproxy.Reconcile(ctx, a.proxyNamespace(), status.Port, configuredSystemBypass(value))
 			}
 		}
-		if err := errors.Join(terminalErr, desktopErr); err != nil {
+		if err := errors.Join(coreErr, terminalErr, desktopErr); err != nil {
 			return diag.New("bypass.sync", "Rules saved. Synchronization failed: %w", err)
 		}
 		return nil

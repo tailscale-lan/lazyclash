@@ -223,7 +223,7 @@ func TestCoreSettingsTabsHaveEqualHeightAndExposeOnlyTheirControls(t *testing.T)
 			o := dashboardOptions{Locale: i18n.New(language), Height: size.terminalHeight, Snapshot: settingsTestSnapshot()}
 			want := [][]string{
 				{"runtime-settings", "settings.allowLAN", settings.AllowLANToggleID, "settings.accessRules", "settings.proxyAuth", "settings.copyProxyAddress", "settings.externalControl", settings.ExternalControlToggleID},
-				{"settings.ipv6", "settings.bypassChina", "settings.tcpConcurrent", "settings.tcpKeepAlive", "settings.unifiedDelay", "settings.dnsOverride", "settings.storeFakeIP"},
+				{"settings.ipv6", "settings.tcpConcurrent", "settings.tcpKeepAlive", "settings.unifiedDelay", "settings.dnsOverride", "settings.storeFakeIP"},
 				{"settings.logLevel", "settings.findProcessMode", "settings.etagSupport", "settings.geoAutoUpdate", "settings.geodataLoader", settings.GeoID},
 			}
 			height := 0
@@ -389,7 +389,7 @@ func TestSettingsSwitchesAndSelectsAlignAtCardEdges(t *testing.T) {
 			}
 			label := o.Locale.T(c.label)
 			switch c.id {
-			case "key-hints.toggle", "settings.ipv6", "settings.bypassChina", "settings.unifiedDelay", "settings.tcpConcurrent", "settings.storeFakeIP", "settings.findProcessMode", "settings.etagSupport", "settings.geodataLoader":
+			case "key-hints.toggle", "settings.ipv6", "settings.unifiedDelay", "settings.tcpConcurrent", "settings.storeFakeIP", "settings.findProcessMode", "settings.etagSupport", "settings.geodataLoader":
 				label += " ⓘ"
 			}
 			render := func(width int) (layout.Block, layout.Region) {

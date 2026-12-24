@@ -187,7 +187,6 @@ func coreSettingsRows(o Options, tab Tab, width int) []settingsRow {
 			keepAlive = tr("dashboard.control.on")
 		}
 		rows = append(rows, o.group("settings.networkGroup"), ipv6,
-			withTip(toggle("settings.bypassChina"), "settings.bypassChina.tooltip"),
 			withTip(toggle("settings.tcpConcurrent"), "settings.tcpConcurrent.tooltip"),
 			detail("settings.tcpKeepAlive", keepAlive),
 			withTip(toggle("settings.unifiedDelay"), "settings.unifiedDelay.tooltip"),

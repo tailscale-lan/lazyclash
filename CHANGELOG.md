@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.2.1
+
+- 修复「绕过规则」的公共规则对虚拟网卡和直接使用代理端口的程序无效。现在内核也会执行这些规则。
+- 「绕过中国」移到「绕过规则」，点击「添加绕过中国」写入公共规则，不再默认开启。从 v0.2.0 升级后，请打开「绕过规则」重新添加并保存。
+- 调整规则顺序：指定的目标最先匹配，订阅开头的广告拦截规则先于中国大陆规则。
+
+- Fix shared bypass rules having no effect on TUN and programs that use the proxy port directly. The core now applies them too.
+- Move Bypass China to Bypass Rules, where **Add China bypass** adds shared entries. It is no longer on by default. After upgrading from v0.2.0, add it again there and save.
+- Reorder rules: listed destinations match first, and leading ad blocking rules of a subscription precede the China rules.
+
 ## v0.2.0
 
 - 内核改为 [Rain Core](https://github.com/Hoxiee/rain-core)，不再提供 Alpha 渠道检查。

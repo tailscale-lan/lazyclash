@@ -140,7 +140,7 @@ func TestGroupHeadingsSeparateTheirFirstControl(t *testing.T) {
 
 func TestSettingsUseOneRowSpacingWhenRoomy(t *testing.T) {
 	for _, lang := range []string{i18n.Chinese, i18n.English} {
-		for _, height := range []int{47, 48, 49} {
+		for _, height := range []int{45, 46, 49} {
 			o := installedOptions(lang)
 			o.BodyHeight = height - 4
 			const step = 2
@@ -178,7 +178,7 @@ func TestSettingsUseOneRowSpacingWhenRoomy(t *testing.T) {
 			check(gridCard(o, 0), 1, 9)
 			check(gridCard(o, 1), 4, 5, 1)
 			o.Tab = Network
-			check(gridCard(o, 1), 4, 5, 2)
+			check(gridCard(o, 1), 4, 4, 2)
 			o.Tab = Resources
 			check(gridCard(o, 1), 4, 2, 5)
 		}

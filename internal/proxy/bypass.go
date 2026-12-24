@@ -4,6 +4,7 @@ import (
 	"net"
 	"net/netip"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,6 +18,8 @@ const (
 	TerminalBypass  BypassScope = "terminal"
 	SystemBypass    BypassScope = "system"
 	PrivateNetworks             = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+	// ChinaBypass names GEO databases, so only the core can apply these entries.
+	ChinaBypass = "geosite:cn,geoip:cn"
 )
 
 // BypassRules keeps user input separate from the inherited shell and desktop lists.
@@ -50,14 +53,25 @@ func (r BypassRules) Normalized() (BypassRules, BypassScope, error) {
 // For combines normalized rules in application order. Desktop wildcard
 // suffixes use the leading-dot syntax in NO_PROXY.
 func (r BypassRules) For(scope BypassScope) string {
+	var shared []string
+	for _, entry := range splitBypass(r.CommonBypass) {
+		if !geoBypass(entry) {
+			shared = append(shared, entry)
+		}
+	}
+	common := strings.Join(shared, ",")
 	switch scope {
 	case TerminalBypass:
-		return MergeBypass(strings.ReplaceAll(r.CommonBypass, "*.", "."), r.TerminalBypass)
+		return MergeBypass(strings.ReplaceAll(common, "*.", "."), r.TerminalBypass)
 	case SystemBypass:
-		return MergeBypass(r.CommonBypass, r.SystemBypass)
+		return MergeBypass(common, r.SystemBypass)
 	default:
 		return r.CommonBypass
 	}
+}
+
+func geoBypass(entry string) bool {
+	return slices.Contains(strings.Split(ChinaBypass, ","), entry)
 }
 
 func BypassCount(list string) int {
@@ -91,6 +105,8 @@ func NormalizeBypass(scope BypassScope, raw string) (string, error) {
 			continue
 		}
 		switch {
+		case scope == CommonBypass && geoBypass(entry):
+			// Keep the name. For omits it from the lists of other programs.
 		case entry == "*" && scope != TerminalBypass:
 			return "", diag.New("bypass.wildcard", "Entry %d uses a standalone * outside the terminal-specific rules.", i+1)
 		case strings.Contains(entry, "://") || strings.Contains(entry, "@"):

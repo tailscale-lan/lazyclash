@@ -102,7 +102,7 @@ tun: {stack: system, enable: true}
 		t.Fatal("unknown core configuration was discarded")
 	}
 	rules, _ := configRules(cfg)
-	want := []string{"DOMAIN,private.example.invalid,REJECT", "DOMAIN,private.example.invalid,REJECT", bypassChinaSite, bypassChinaIP, "DOMAIN-SUFFIX,example.invalid,PROXY", bypassChinaResolved, "MATCH,DIRECT"}
+	want := []string{"DOMAIN,private.example.invalid,REJECT", "DOMAIN,private.example.invalid,REJECT", "DOMAIN-SUFFIX,example.invalid,PROXY", "MATCH,DIRECT"}
 	if !reflect.DeepEqual(rules, want) {
 		t.Fatalf("rule order or duplicate preservation changed: %v", rules)
 	}
@@ -148,7 +148,7 @@ ipv6: false
 		t.Fatal("override did not replace the entire proxy list")
 	}
 	rules, _ := configRules(cfg)
-	if !reflect.DeepEqual(rules, []string{"DOMAIN,local.invalid,DIRECT", bypassChinaSite, bypassChinaIP, bypassChinaResolved, "MATCH,REJECT"}) {
+	if !reflect.DeepEqual(rules, []string{"DOMAIN,local.invalid,DIRECT", "MATCH,REJECT"}) {
 		t.Fatalf("edits did not follow YAML override: %v", rules)
 	}
 	if cfg["mixed-port"] != opts.MixedPort || cfg["ipv6"] != true ||
@@ -254,10 +254,7 @@ func TestBuildPreservesMihomoRegexAndPassRuleSyntax(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			before, err := decodeConfig([]byte(tc.base))
 			testutil.NoError(t, err)
-			opts := buildOptions(tc.base)
-			opts.General = DefaultGeneralSettings()
-			opts.General.BypassChina = "off"
-			after := builtConfig(t, opts)
+			after := builtConfig(t, buildOptions(tc.base))
 			if !reflect.DeepEqual(before["rules"], after["rules"]) {
 				t.Fatal("builder rewrote core-specific rule syntax")
 			}

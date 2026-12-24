@@ -149,7 +149,7 @@ func (a *App) buildRecipeView(record buildRecord, m manifest, preview bool) ([]b
 	var view mihomo.ConfigEditView
 	opts := mihomo.BuildOptions{
 		Controller: m.Controller, Secret: m.Secret, MixedPort: m.Port, Listeners: m.Listeners,
-		ProxyUsers: m.proxyUsers, AccessRules: &m.accessRules, General: m.CoreSettings, DNSOverride: m.DNSOverride,
+		ProxyUsers: m.proxyUsers, AccessRules: &m.accessRules, General: m.CoreSettings, DNSOverride: m.DNSOverride, Bypass: m.Bypass,
 		Mode: m.Mode, TUN: m.TUN, ServiceName: a.Name, GlobalOverride: []byte(record.GlobalOverride),
 	}
 	if record.Profile == "default" {

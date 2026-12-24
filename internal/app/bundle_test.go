@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/nelvko/lazyclash/internal/download"
@@ -16,6 +17,8 @@ import (
 	"github.com/nelvko/lazyclash/internal/mihomo/bundle"
 	"github.com/nelvko/lazyclash/internal/mihomo/geodata/geotest"
 	"github.com/nelvko/lazyclash/internal/mihomo/release"
+	"github.com/nelvko/lazyclash/internal/prefs"
+	"github.com/nelvko/lazyclash/internal/proxy"
 	"github.com/nelvko/lazyclash/internal/testutil"
 )
 
@@ -112,25 +115,41 @@ func TestDamagedBundleIsNeverInstalled(t *testing.T) {
 	}
 }
 
-func TestBypassChinaSettingRebuildsAppliedRules(t *testing.T) {
+func TestSharedBypassReachesDeployedRules(t *testing.T) {
 	a, _ := installedApp(t)
+	ctx := t.Context()
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("XDG_CURRENT_DESKTOP", "")
 	path := fixtureFile(t, "profile.yaml", []byte("proxy-groups: [{name: ROUTE, type: select, proxies: [DIRECT]}]\nrules: ['GEOIP,CN,DIRECT', 'MATCH,ROUTE']\n"))
-	testutil.NoError(t, addTestSubscription(t.Context(), a, "saved", path))
-	testutil.NoError(t, a.Apply(t.Context(), "saved"))
-	count := func() int { return len(generatedDocument(t, a)["rules"].([]any)) }
-	if count() != 5 {
-		t.Fatal("a new installation does not bypass China")
-	}
-	for value, want := range map[string]int{"off": 2, "on": 5} {
-		testutil.NoError(t, a.SetCoreSetting(t.Context(), "bypass-china", value))
-		if count() != want {
-			t.Fatalf("%s left %d rules, want %d", value, count(), want)
+	testutil.NoError(t, addTestSubscription(ctx, a, "saved", path))
+	testutil.NoError(t, a.Apply(ctx, "saved"))
+	saved := proxy.BypassRules{}
+	for list, want := range map[string]int{"ip.sb," + proxy.ChinaBypass: 6, "": 2} {
+		draft := proxy.BypassRules{CommonBypass: list}
+		testutil.NoError(t, a.SaveBypassRules(ctx, saved, draft))
+		saved = draft
+		s, err := a.Snapshot(ctx)
+		if rules := generatedDocument(t, a)["rules"].([]any); err != nil || s.CoreBypassPending || len(rules) != want {
+			t.Fatalf("%q deployed %v, %v", list, rules, err)
 		}
+		if s.TerminalBypass.Custom != strings.TrimSuffix(strings.TrimSuffix(list, proxy.ChinaBypass), ",") {
+			t.Fatalf("GEO entries reached NO_PROXY: %q", s.TerminalBypass.Custom)
+		}
+	}
+	// A client from before this setting saved the list without the core.
+	testutil.NoError(t, prefs.Edit(ctx, a.Home, a.SettingsDir, func(p *prefs.Values) error { p.CommonBypass = "ip.sb"; return nil }))
+	saved.CommonBypass = "ip.sb"
+	if s, err := a.Snapshot(ctx); err != nil || !s.CoreBypassPending {
+		t.Fatal("missing core rules were not reported", err)
+	}
+	testutil.NoError(t, a.SaveBypassRules(ctx, saved, saved))
+	if rules := generatedDocument(t, a)["rules"].([]any); len(rules) != 3 || rules[0] != "DOMAIN-SUFFIX,ip.sb,DIRECT" {
+		t.Fatal(rules)
 	}
 }
 
 // Local installations skip GEO preparation, but their first profile still
-// needs the databases that the China rules refer to.
+// needs the databases that its rules refer to.
 func TestBundleSuppliesGeoForLocalCore(t *testing.T) {
 	a, _ := installedApp(t)
 	a.Bundle = bundleFixture(t, "v1.19.35-rain.2")
@@ -142,7 +161,7 @@ func TestBundleSuppliesGeoForLocalCore(t *testing.T) {
 	if err != nil || len(files) != 0 {
 		t.Fatalf("a profile without GEO rules installed databases: %v %v", files, err)
 	}
-	path := fixtureFile(t, "profile.yaml", []byte("proxy-groups: [{name: ROUTE, type: select, proxies: [DIRECT]}]\nrules: ['MATCH,ROUTE']\n"))
+	path := fixtureFile(t, "profile.yaml", []byte("proxy-groups: [{name: ROUTE, type: select, proxies: [DIRECT]}]\nrules: ['GEOSITE,cn,DIRECT', 'GEOIP,CN,DIRECT', 'MATCH,ROUTE']\n"))
 	testutil.NoError(t, addTestSubscription(t.Context(), a, "saved", path))
 	testutil.NoError(t, a.Apply(t.Context(), "saved"))
 	files, err = hashGeoFiles(t.Context(), live)

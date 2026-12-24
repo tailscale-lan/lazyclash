@@ -11,6 +11,7 @@ import (
 
 	"github.com/nelvko/lazyclash/internal/diag"
 	"github.com/nelvko/lazyclash/internal/mihomo"
+	"github.com/nelvko/lazyclash/internal/prefs"
 	"github.com/nelvko/lazyclash/internal/service"
 	"github.com/nelvko/lazyclash/internal/store"
 )
@@ -206,6 +207,11 @@ func (a *App) stageFreshInstallation(ctx context.Context, m manifest, stagedBin 
 	m.accessRules = mihomo.AccessRules{LANAllowedIPs: mihomo.DefaultLANAllowedIPs}
 	m.Mode = mihomo.DefaultMode
 	m.CoreSettings = mihomo.DefaultGeneralSettings()
+	saved, _, err := prefs.Read(a.SettingsDir)
+	if err != nil {
+		return stagedInstallation{}, err
+	}
+	m.Bypass = saved.BypassRules.CommonBypass
 	built, err := a.buildProfileRecipe(ctx, recipe, m, false)
 	if err != nil {
 		return stagedInstallation{}, err

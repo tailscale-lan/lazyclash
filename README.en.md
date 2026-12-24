@@ -22,7 +22,7 @@ This project is based on [lazyclash](https://github.com/lazyclash/lazyclash) and
 
 - **Core**: [Rain Core](https://github.com/Hoxiee/rain-core) replaces the official Mihomo builds for installs and upgrades.
 - **Offline first install**: the binary embeds the core and four GEO databases, so the first install needs no network.
-- **Bypass China**: Chinese domains and IPs connect directly. On by default for new installs. Change it in **Settings → Core Settings → Net & DNS**.
+- **Bypass China**: select **Add China bypass** in **Settings → Proxy Settings → Bypass Rules** to connect Chinese domains and IPs directly. Shared rules also apply to TUN.
 - **HWID**: subscription downloads identify the device, as required by panels with device limits such as Remnawave. Change it in **Settings → General → Advanced Settings**, or enter `off` to disable it.
 
 ## Installation

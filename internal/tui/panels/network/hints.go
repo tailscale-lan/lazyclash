@@ -87,7 +87,7 @@ func (m Editor) Help(canConfigureTUN bool) string {
 		if p.Access.Sections[p.Focus] {
 			label = m.Locale.T("access.collapse")
 		}
-	case "bypass.lan", "bypass.refresh":
+	case "bypass.lan", "bypass.china", "bypass.refresh":
 		label = m.Locale.T(p.Focus)
 	case "tun.revoke":
 		label = m.Locale.T("tun.revoke")

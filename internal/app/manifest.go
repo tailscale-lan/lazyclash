@@ -10,6 +10,7 @@ import (
 	"github.com/nelvko/lazyclash/internal/diag"
 	"github.com/nelvko/lazyclash/internal/mihomo"
 	"github.com/nelvko/lazyclash/internal/profile"
+	"github.com/nelvko/lazyclash/internal/proxy"
 	"github.com/nelvko/lazyclash/internal/service"
 	"github.com/nelvko/lazyclash/internal/store"
 )
@@ -35,6 +36,7 @@ type manifest struct {
 	proxyUsers         []string               // Read from the verified config; never duplicate passwords in the manifest.
 	CoreSettings       mihomo.GeneralSettings `json:"core_settings"`
 	DNSOverride        mihomo.DNSOverride     `json:"dns_override,omitzero"`
+	Bypass             string                 `json:"bypass,omitempty"` // Shared bypass entries built into the deployed rules.
 	GeoScheduleAtStart *runningGeoSchedule    `json:"geo_schedule_at_start,omitempty"`
 	GeoSources         map[string]string      `json:"geo_sources,omitempty"`
 	SHA                string                 `json:"config_sha256"`
@@ -195,6 +197,10 @@ func (a *App) loadGeneration(target string) (manifest, deployedConfig, error) {
 	}
 	m.proxyUsers, m.accessRules = applied.ProxyUsers, applied.AccessRules
 	m.Mode, m.CoreSettings = applied.Mode, applied.General
+	if m.CoreSettings.BypassChina == "on" && m.Bypass == "" {
+		m.Bypass = proxy.ChinaBypass
+	}
+	m.CoreSettings.BypassChina = ""
 	m.DNSOverride, err = m.DNSOverride.Normalize()
 	if err != nil {
 		return m, deployedConfig{}, err

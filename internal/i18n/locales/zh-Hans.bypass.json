@@ -36,7 +36,8 @@
   "bypass.systemSection": "系统代理专用",
   "bypass.count": "%d 项",
   "bypass.customCount": "自定义 %d 项",
-  "bypass.help.common": "终端和系统代理共用。用逗号或换行分隔主机、域名后缀、IP 或 CIDR。",
+  "bypass.help.common": "终端代理、系统代理和内核共用，内核在规则模式下让这些目标直连。用逗号或换行分隔主机、域名后缀、IP 或 CIDR。",
+  "bypass.china": "添加绕过中国",
   "bypass.wildcard": "第 %d 项的 * 只能用于终端代理专用规则。",
   "bypass.combinedLength": "公共规则和专用规则合计超过 16 KiB。"
 }

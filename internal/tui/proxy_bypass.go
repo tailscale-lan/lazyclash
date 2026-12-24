@@ -34,7 +34,9 @@ func (m *Model) bypassDocument(d *modal.Document) []modal.Action {
 		return []modal.Action{{ID: "ports.cancel", Label: m.tr("profiles.close")}}
 	}
 	rules, invalid, err := p.BypassValues()
-	d.Disabled = func(id string) bool { return id == "ports.save" && (err != nil || rules == p.BypassOriginal) }
+	d.Disabled = func(id string) bool {
+		return id == "ports.save" && (err != nil || rules == p.BypassOriginal && !p.BypassPending)
+	}
 	field := func(scope proxy.BypassScope, id string) {
 		height := 3
 		if m.height < network.BypassFullHeight {
@@ -82,7 +84,9 @@ func (m *Model) bypassDocument(d *modal.Document) []modal.Action {
 func (m *Model) bypassDefaults(d *modal.Document) {
 	label := m.tr("bypass.defaults")
 	defaults := strings.ReplaceAll(proxy.Bypass, ",", ", ")
-	action := m.networkEditor().TextAction("bypass.lan", m.tr("bypass.lan"), theme.Accent, !m.busy)
+	action := widget.Join(2,
+		m.networkEditor().TextAction("bypass.lan", m.tr("bypass.lan"), theme.Accent, !m.busy),
+		m.networkEditor().TextAction("bypass.china", m.tr("bypass.china"), theme.Accent, !m.busy))
 	info := theme.Render(label, theme.Muted, modalBackground, false) + "  " + defaults
 	gap := d.Width - ansi.StringWidth(info) - ansi.StringWidth(action.Lines[0])
 	if gap >= 2 {
@@ -92,7 +96,9 @@ func (m *Model) bypassDefaults(d *modal.Document) {
 	if ansi.StringWidth(action.Lines[0]) <= d.Width {
 		network.AppendAccessFields(d, 0, action)
 	} else {
-		d.Control("bypass.lan", m.tr("bypass.lan"), m.network.Focus, widget.ButtonModalSecondary)
+		for _, id := range []string{"bypass.lan", "bypass.china"} {
+			d.Control(id, m.tr(id), m.network.Focus, widget.ButtonModalSecondary)
+		}
 	}
 	d.Blank()
 	d.Value(label, defaults)
@@ -197,14 +203,18 @@ func (m *Model) bypassAction(id string) tea.Cmd {
 	case network.TerminalBypassSection, network.SystemBypassSection:
 		p.Access.Sections[id] = !p.Access.Sections[id]
 		p.Focus, p.Reveal = id, true
-	case "bypass.lan":
+	case "bypass.lan", "bypass.china":
+		entries := proxy.PrivateNetworks
+		if id == "bypass.china" {
+			entries = proxy.ChinaBypass
+		}
 		field := p.Textarea(network.BypassField)
 		// Preserve the draft, including invalid text that still needs correction.
 		existing := strings.Split(proxy.MergeBypass(field.Value()), ",")
 		var missing []string
-		for _, prefix := range strings.Split(proxy.PrivateNetworks, ",") {
-			if !slices.Contains(existing, prefix) {
-				missing = append(missing, prefix)
+		for _, entry := range strings.Split(entries, ",") {
+			if !slices.Contains(existing, entry) {
+				missing = append(missing, entry)
 			}
 		}
 		if len(missing) > 0 {
@@ -236,7 +246,7 @@ func (m *Model) saveBypass() tea.Cmd {
 		return nil
 	}
 	original, backend := p.BypassOriginal, m.backend
-	if value == original {
+	if value == original && !p.BypassPending {
 		return nil
 	}
 	p.SystemBypassChanged = value.For(proxy.SystemBypass) != original.For(proxy.SystemBypass)

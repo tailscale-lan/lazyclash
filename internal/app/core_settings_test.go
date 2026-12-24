@@ -62,14 +62,14 @@ rules: ['MATCH,DIRECT']
 	for key, value := range map[string]string{
 		"ipv6": "off", "unified-delay": "on", "log-level": "debug",
 		"tcp-concurrent": "on", "disable-keep-alive": "on", "find-process-mode": "off", "etag-support": "off",
-		"keep-alive-idle": "45", "keep-alive-interval": "15", "geo-auto-update": "on", "geo-update-interval": "8", "geodata-loader": "standard", "profile.store-fake-ip": "on", "bypass-china": "off",
+		"keep-alive-idle": "45", "keep-alive-interval": "15", "geo-auto-update": "on", "geo-update-interval": "8", "geodata-loader": "standard", "profile.store-fake-ip": "on",
 	} {
 		testutil.NoError(t, a.SetCoreSetting(ctx, key, value))
 	}
 	want := mihomo.GeneralSettings{
 		IPv6: "off", UnifiedDelay: "on", LogLevel: "debug",
 		TCPConcurrent: "on", DisableKeepAlive: "on", FindProcessMode: "off", ETagSupport: "off",
-		KeepAliveIdle: "45", KeepAliveInterval: "15", GeoAutoUpdate: "on", GeoUpdateInterval: "8", GeodataLoader: "standard", StoreFakeIP: "on", BypassChina: "off",
+		KeepAliveIdle: "45", KeepAliveInterval: "15", GeoAutoUpdate: "on", GeoUpdateInterval: "8", GeodataLoader: "standard", StoreFakeIP: "on",
 	}
 	assertInstanceSettings(t, a, want)
 	otherInstance, _ := installedApp(t)
@@ -304,11 +304,11 @@ func assertInstanceSettings(t *testing.T, a *App, want mihomo.GeneralSettings) {
 
 func TestUnsetCoreSettingsUseDeployedGenerationUntilNextWrite(t *testing.T) {
 	omitted := mihomo.DefaultGeneralSettings()
-	omitted.LogLevel, omitted.BypassChina = "warning", "off"
+	omitted.LogLevel = "warning"
 	pinned := mihomo.GeneralSettings{
 		IPv6: "off", UnifiedDelay: "on", LogLevel: "debug",
 		TCPConcurrent: "on", DisableKeepAlive: "on", FindProcessMode: "always", ETagSupport: "off",
-		KeepAliveIdle: "55", KeepAliveInterval: "18", GeoAutoUpdate: "on", GeoUpdateInterval: "48", GeodataLoader: "standard", StoreFakeIP: "on", BypassChina: "off",
+		KeepAliveIdle: "55", KeepAliveInterval: "18", GeoAutoUpdate: "on", GeoUpdateInterval: "48", GeodataLoader: "standard", StoreFakeIP: "on",
 	}
 	applied := map[string]any{
 		"ipv6": false, "unified-delay": true, "log-level": "debug",

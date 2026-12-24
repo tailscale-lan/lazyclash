@@ -15,12 +15,12 @@ func TestSaveBypassRulesWithoutDesktop(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("XDG_CURRENT_DESKTOP", "")
 	ctx := t.Context()
-	_, before, _ := a.load()
+	before, _, _ := a.load()
 	empty := proxy.BypassRules{}
 	draft := proxy.BypassRules{CommonBypass: "*.corp.test, Shared.test", TerminalBypass: " BUILD.test,\nbuild.test", SystemBypass: proxy.PrivateNetworks}
 	testutil.NoError(t, a.SaveBypassRules(ctx, empty, draft))
-	_, after, _ := a.load()
-	if before != after || len(svc.actions) != 0 {
+	after, _, _ := a.load()
+	if before.SHA != after.SHA || after.Bypass != "*.corp.test,shared.test" || len(svc.actions) != 0 {
 		t.Fatal("bypass commit touched the runtime")
 	}
 	saved := proxy.BypassRules{CommonBypass: "*.corp.test,shared.test", TerminalBypass: "build.test", SystemBypass: proxy.PrivateNetworks}

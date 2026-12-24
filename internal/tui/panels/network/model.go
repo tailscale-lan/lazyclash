@@ -25,6 +25,7 @@ type Model struct {
 	Terminal                  TerminalDraft
 	BypassOriginal            proxy.BypassRules
 	SystemBypassChanged       bool
+	BypassPending             bool // Allow saving again until the core has the saved list.
 	TUN                       TUNDraft
 	Step, Focus, ReturnFocus  string
 	PointerFocus              widget.PointerFocus

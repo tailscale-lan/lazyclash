@@ -44,6 +44,7 @@ type Snapshot struct {
 	DNSOverride         mihomo.DNSOverride `json:"-"` // Resolver URLs may include private paths or credentials.
 	GeoRestartPending   bool
 	BypassRules         proxy.BypassRules `json:"-"`
+	CoreBypassPending   bool              `json:"-"` // The deployed rules lack the saved shared list.
 	TerminalBypass      BypassPreview     `json:"-"`
 	TerminalDefault     bool
 	TerminalPort        int               // Positive only when observed on the owned, running core.
@@ -310,6 +311,7 @@ func (a *App) publishSnapshotLocked(ctx context.Context, out *Snapshot, m manife
 	out.ClientSettings = saved.Client
 	out.TerminalDefault = saved.TerminalDefault
 	out.BypassRules = saved.BypassRules
+	out.CoreBypassPending = out.Installed && m.Bypass != saved.BypassRules.CommonBypass
 	out.TerminalBypass.Custom = saved.BypassRules.For(proxy.TerminalBypass)
 	out.HasRun = saved.HasRun
 	out.GuideDismissed = saved.GuideDismissed

@@ -36,7 +36,8 @@
   "bypass.systemSection": "System proxy only",
   "bypass.count": "%d custom",
   "bypass.customCount": "%d custom",
-  "bypass.help.common": "Both proxies use these rules. Separate hosts, domain suffixes, IPs or CIDRs with commas or new lines.",
+  "bypass.help.common": "Shared by the terminal proxy, the system proxy and the core, which connects them directly in rule mode. Separate hosts, domain suffixes, IPs or CIDRs with commas or new lines.",
+  "bypass.china": "Add China bypass",
   "bypass.wildcard": "Entry %d uses a standalone * outside the terminal-specific rules.",
   "bypass.combinedLength": "Shared and specific rules together exceed 16 KiB."
 }

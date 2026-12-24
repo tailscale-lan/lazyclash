@@ -19,8 +19,6 @@ func coreBool(s mihomo.GeneralSettings, id string) coreBoolSetting {
 		return coreBoolSetting{"profile.store-fake-ip", s.StoreFakeIP}
 	case "settings.ipv6":
 		return coreBoolSetting{"ipv6", s.IPv6}
-	case "settings.bypassChina":
-		return coreBoolSetting{"bypass-china", s.BypassChina}
 	case "settings.unifiedDelay":
 		return coreBoolSetting{"unified-delay", s.UnifiedDelay}
 	case "settings.tcpConcurrent":

@@ -707,10 +707,10 @@ func TestTerminalSettingsCommitAndRejectStalePreference(t *testing.T) {
 	proposed.MixedPort = availableSettings(t).MixedPort
 	plan, err := a.PrepareRuntimeSettingsEdit(ctx, current, proposed)
 	testutil.NoError(t, err)
-	// A separate rules editor can commit while this port draft is open.
+	// A separate editor can commit rules that the core does not use while this port draft is open.
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("XDG_CURRENT_DESKTOP", "")
-	rules := proxy.BypassRules{CommonBypass: "office.test", TerminalBypass: "build.test", SystemBypass: "desktop.test"}
+	rules := proxy.BypassRules{TerminalBypass: "build.test", SystemBypass: "desktop.test"}
 	testutil.NoError(t, a.SaveBypassRules(ctx, proxy.BypassRules{}, rules))
 	if _, err := a.ApplyTerminalSettings(ctx, plan, TerminalPreferences{}, original); err == nil {
 		t.Fatal("accepted stale preference")

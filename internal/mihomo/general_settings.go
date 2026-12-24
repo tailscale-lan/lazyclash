@@ -26,7 +26,8 @@ type GeneralSettings struct {
 	GeoUpdateInterval string `json:"geo_update_interval"`
 	GeodataLoader     string `json:"geodata_loader"`
 	StoreFakeIP       string `json:"store_fake_ip"`
-	BypassChina       string `json:"bypass_china"`
+	// BypassChina was a switch in v0.2.0. The shared bypass list replaced it.
+	BypassChina string `json:"bypass_china,omitempty"`
 }
 
 func DefaultGeneralSettings() GeneralSettings {
@@ -35,7 +36,6 @@ func DefaultGeneralSettings() GeneralSettings {
 		TCPConcurrent: "off", DisableKeepAlive: "off", FindProcessMode: "strict", ETagSupport: "on",
 		KeepAliveIdle: "15", KeepAliveInterval: "15",
 		GeoAutoUpdate: "off", GeoUpdateInterval: "24", GeodataLoader: "memconservative", StoreFakeIP: "off",
-		BypassChina: "on",
 	}
 }
 
@@ -109,9 +109,6 @@ func (s GeneralSettings) resolveApplied(decode func(any) error) (GeneralSettings
 	s.GeoUpdateInterval = cmp.Or(s.GeoUpdateInterval, strconv.Itoa(applied.GeoUpdateInterval))
 	s.GeodataLoader = selected(s.GeodataLoader, applied.GeodataLoader)
 	s.StoreFakeIP = cmp.Or(s.StoreFakeIP, toggleValue(applied.Profile.StoreFakeIP))
-	// The switch owns generated rules, not a YAML field. An installation that
-	// predates it was deployed without them.
-	s.BypassChina = cmp.Or(s.BypassChina, "off")
 	return s, s.validate()
 }
 
@@ -179,8 +176,6 @@ func (s GeneralSettings) With(key, value string) (GeneralSettings, error) {
 		next.GeodataLoader = value
 	case "profile.store-fake-ip":
 		next.StoreFakeIP = value
-	case "bypass-china":
-		next.BypassChina = value
 	default:
 		return s, invalidGeneralSetting()
 	}
@@ -195,7 +190,7 @@ func invalidGeneralSetting() error {
 }
 
 func (s GeneralSettings) validate() error {
-	for _, value := range [...]string{s.IPv6, s.UnifiedDelay, s.TCPConcurrent, s.DisableKeepAlive, s.ETagSupport, s.GeoAutoUpdate, s.StoreFakeIP, s.BypassChina} {
+	for _, value := range [...]string{s.IPv6, s.UnifiedDelay, s.TCPConcurrent, s.DisableKeepAlive, s.ETagSupport, s.GeoAutoUpdate, s.StoreFakeIP} {
 		if value != "on" && value != "off" {
 			return invalidGeneralSetting()
 		}

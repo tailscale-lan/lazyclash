@@ -38,16 +38,8 @@ func (a *App) SetCoreSetting(ctx context.Context, key, value string) error {
 		}
 		previous := m.CoreSettings
 		m.CoreSettings = next
-		var cfg []byte
-		if previous.BypassChina != next.BypassChina {
-			// These rules cannot be told apart from identical subscription rules
-			// in the deployed YAML. Rebuild from the applied inputs instead.
-			built, err := a.buildAppliedRecipe(ctx, m)
-			if err != nil {
-				return err
-			}
-			cfg, m.EditNotices = built.config, built.notices
-		} else if cfg, err = mihomo.WithGeneralSettings(base.raw, next, m.TUN); err != nil {
+		cfg, err := mihomo.WithGeneralSettings(base.raw, next, m.TUN)
+		if err != nil {
 			return err
 		}
 		candidate, err := a.checkCoreChange(ctx, m, cfg)
@@ -71,6 +63,30 @@ func (a *App) SetCoreSetting(ctx context.Context, key, value string) error {
 		change := generationUpdate{apply: controller.ConfigUpdateForSetting(key, next)}
 		return a.publishProfileRefreshUpdate(ctx, base.target, m, cfg, candidate, change)
 	})
+}
+
+// applyCoreBypass rebuilds the applied profile, because generated rules cannot
+// be told apart from identical subscription rules in the deployed YAML.
+func (a *App) applyCoreBypass(ctx context.Context, list string) error {
+	m, base, err := a.loadCurrent()
+	if a.installationAbsent(err) {
+		return nil
+	}
+	if err != nil || m.Bypass == list {
+		return err
+	}
+	m.Bypass = list
+	built, err := a.buildAppliedRecipe(ctx, m)
+	if err != nil {
+		return err
+	}
+	m.EditNotices = built.notices
+	candidate, err := a.checkCoreChange(ctx, m, built.config)
+	if err != nil {
+		return err
+	}
+	defer candidate.Close()
+	return a.publishProfileRefreshUpdate(ctx, base.target, m, built.config, candidate, generationUpdate{apply: controller.Client.Reload})
 }
 
 func (a *App) checkCoreChange(ctx context.Context, m manifest, cfg []byte) (*geoCandidate, error) {

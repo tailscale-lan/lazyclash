@@ -29,6 +29,7 @@ func (m *Model) openNetwork(kind string) tea.Cmd {
 		}
 	case "bypass":
 		p.InitBypass(m.snapshot.BypassRules)
+		p.BypassPending = m.snapshot.CoreBypassPending
 		m.network = p
 		return nil
 	case "system":
