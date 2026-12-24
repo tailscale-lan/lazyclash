@@ -128,3 +128,25 @@ func TestBypassChinaSettingRebuildsAppliedRules(t *testing.T) {
 		}
 	}
 }
+
+// Local installations skip GEO preparation, but their first profile still
+// needs the databases that the China rules refer to.
+func TestBundleSuppliesGeoForLocalCore(t *testing.T) {
+	a, _ := installedApp(t)
+	a.Bundle = bundleFixture(t, "v1.19.35-rain.2")
+	_, _, live := a.paths()
+	plain := fixtureFile(t, "plain.yaml", []byte("rules: ['MATCH,DIRECT']\n"))
+	testutil.NoError(t, addTestSubscription(t.Context(), a, "plain", plain))
+	testutil.NoError(t, a.Apply(t.Context(), "plain"))
+	files, err := hashGeoFiles(t.Context(), live)
+	if err != nil || len(files) != 0 {
+		t.Fatalf("a profile without GEO rules installed databases: %v %v", files, err)
+	}
+	path := fixtureFile(t, "profile.yaml", []byte("proxy-groups: [{name: ROUTE, type: select, proxies: [DIRECT]}]\nrules: ['MATCH,ROUTE']\n"))
+	testutil.NoError(t, addTestSubscription(t.Context(), a, "saved", path))
+	testutil.NoError(t, a.Apply(t.Context(), "saved"))
+	files, err = hashGeoFiles(t.Context(), live)
+	if err != nil || files["GeoSite.dat"] == "" || files["geoip.metadb"] == "" || len(files) != 2 {
+		t.Fatalf("missing bundled GEO data: %v %v", files, err)
+	}
+}

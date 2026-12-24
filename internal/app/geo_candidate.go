@@ -169,6 +169,9 @@ func (a *App) prepareGeoCandidate(ctx context.Context, bin string, m manifest, c
 			}
 		}
 	}
+	if err := a.addBundledGeo(ctx, cfg, c); err != nil {
+		return nil, err
+	}
 	if err := a.validateGeoCandidateConfig(ctx, bin, cfg, c); err != nil {
 		return nil, err
 	}
@@ -178,6 +181,43 @@ func (a *App) prepareGeoCandidate(ctx context.Context, bin string, m manifest, c
 	}
 	ready = true
 	return c, nil
+}
+
+// addBundledGeo supplies missing databases that the configuration refers to.
+// An installation from a local binary has none, and may have no network.
+func (a *App) addBundledGeo(ctx context.Context, cfg []byte, c *geoCandidate) error {
+	if a.Bundle == nil {
+		return nil
+	}
+	defaults, err := mihomo.GeoSources([]byte("{}"))
+	if err != nil {
+		return err
+	}
+	present, err := hashGeoFiles(ctx, c.Data)
+	if err != nil {
+		return err
+	}
+	existing := make(map[string]bool)
+	for name := range present {
+		existing[geoFileKind(name)] = true
+	}
+	needed, err := mihomo.ReferencedGeo(cfg)
+	if err != nil {
+		return err
+	}
+	for _, asset := range geodata.Defaults() {
+		if !needed[asset.Kind] || existing[asset.Kind] || c.Sources[asset.Kind] != defaults[asset.Kind] || !a.Bundle.HasGeo(asset.Kind) {
+			continue
+		}
+		path := filepath.Join(c.Data, asset.Filename)
+		if err := a.Bundle.ExtractGeo(ctx, asset.Kind, path, nil); err != nil {
+			return err
+		}
+		if err := a.systemFile(path, 0640); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Use the same candidate-relative configuration for the incoming core and

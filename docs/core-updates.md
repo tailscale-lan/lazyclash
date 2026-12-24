@@ -37,7 +37,7 @@ lazyclash core upgrade --yes --download-method environment
 - Rain Core：版本和 SHA-256 固定在 [`core.json`](../internal/mihomo/bundle/core.json)。amd64 使用 v1 构建，兼容所有 x86-64 CPU。
 - 四份 GEO 数据库：构建时取上游最新版并校验摘要。
 
-首次安装默认选中内置版本，解压前核对 SHA-256，随后写出 GEO 数据库，全程不联网。指定与内置版本相同的标签时也使用内置文件。要在首装时使用其他版本或 CPU 等级更高的构建，请指定版本在线安装，或安装后升级。已有安装的升级检查仍查询远程正式版。
+首次安装默认选中内置版本，解压前核对 SHA-256，随后写出 GEO 数据库，全程不联网。指定与内置版本相同的标签时也使用内置文件。要在首装时使用其他版本或 CPU 等级更高的构建，请指定版本在线安装，或安装后升级。已有安装的升级检查仍查询远程正式版。用 `core install --bin` 安装本地内核后，首次应用需要 GEO 数据的配置时，也会从内置文件补齐缺少的数据库。
 
 更换内置版本时，修改 `core.json` 中的版本和两种架构的摘要，再运行 `make bundle`。下载的文件位于 `internal/mihomo/bundle/assets/`，不提交到仓库。`make build-lite` 不嵌入这些文件。
 
