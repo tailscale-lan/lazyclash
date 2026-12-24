@@ -262,7 +262,9 @@ func TestModalPolicySwitchesEditOnlyTheDraft(t *testing.T) {
 }
 
 func TestModalWrappedSummaryIsPartOfHeading(t *testing.T) {
-	m := bypassConfigModel(t, hostTUNBackend())
+	b := hostTUNBackend()
+	b.snapshot.BypassRules.TerminalBypass = "old.test"
+	m := bypassConfigModel(t, b)
 	defer m.stopRuntime()
 	m.locale = i18n.New(i18n.English)
 	m.noColor = true

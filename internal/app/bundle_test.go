@@ -124,7 +124,7 @@ func TestSharedBypassReachesDeployedRules(t *testing.T) {
 	testutil.NoError(t, addTestSubscription(ctx, a, "saved", path))
 	testutil.NoError(t, a.Apply(ctx, "saved"))
 	saved := proxy.BypassRules{}
-	for list, want := range map[string]int{"ip.sb," + proxy.ChinaBypass: 6, "": 2} {
+	for list, want := range map[string]int{"ip.sb," + proxy.ChinaBypass: 4, "": 2} {
 		draft := proxy.BypassRules{CommonBypass: list}
 		testutil.NoError(t, a.SaveBypassRules(ctx, saved, draft))
 		saved = draft

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.2.2
+
+- 「添加绕过中国」只生成一条 `GEOIP,CN` 规则，并替换订阅中的同类规则，规则页面不再出现重复项。
+- 移除「终端代理专用」和「系统代理专用」规则，统一使用公共规则。已保存的专用规则继续生效，清空后不再显示。
+
+- Bypass China now adds a single `GEOIP,CN` rule and replaces the subscription's own, so the Rules page shows no duplicates.
+- Remove the terminal-specific and system-specific rule lists in favor of shared rules. Saved entries still apply and disappear once cleared.
+
 ## v0.2.1
 
 - 修复「绕过规则」的公共规则对虚拟网卡和直接使用代理端口的程序无效。现在内核也会执行这些规则。

@@ -58,7 +58,12 @@ func (m *Model) bypassDocument(d *modal.Document) []modal.Action {
 	field(proxy.CommonBypass, network.BypassField)
 	m.bypassDefaults(d)
 	d.Blank()
+	// The shared rules cover both lists. Older specific entries stay editable
+	// until they are cleared, because they are still applied.
 	specific := func(scope proxy.BypassScope, section, id, value string) {
+		if !p.HasSpecificBypass(section) {
+			return
+		}
 		summary := m.tr("bypass.none")
 		if invalid == scope {
 			summary = m.tr("bypass.invalid")
@@ -201,6 +206,9 @@ func (m *Model) bypassAction(id string) tea.Cmd {
 	}
 	switch id {
 	case network.TerminalBypassSection, network.SystemBypassSection:
+		if !p.HasSpecificBypass(id) {
+			return nil
+		}
 		p.Access.Sections[id] = !p.Access.Sections[id]
 		p.Focus, p.Reveal = id, true
 	case "bypass.lan", "bypass.china":

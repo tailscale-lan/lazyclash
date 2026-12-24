@@ -31,9 +31,14 @@ func bypassConfigModel(t *testing.T, b *fakeBackend) Model {
 
 func TestBypassSectionSummaries(t *testing.T) {
 	for _, lang := range []string{i18n.Chinese, i18n.English} {
-		m := bypassConfigModel(t, hostTUNBackend())
+		b := hostTUNBackend()
+		b.snapshot.BypassRules = proxy.BypassRules{TerminalBypass: "old.test", SystemBypass: "old.test"}
+		m := bypassConfigModel(t, b)
 		m.locale = i18n.New(lang)
 		m.network.Textarea(network.BypassField).SetValue("shared.test")
+		for _, field := range []string{network.TerminalBypassField, network.SystemBypassField} {
+			m.network.Access.Areas[field].SetValue("")
+		}
 		check := func(id, want string) {
 			t.Helper()
 			doc, _, _ := m.networkDocument(68)
@@ -67,7 +72,7 @@ func TestBypassRulesFoldedDraftAndSave(t *testing.T) {
 	for _, size := range [][2]int{{40, 16}, {80, 24}, {120, 32}} {
 		b := hostTUNBackend()
 		b.snapshot.Capabilities.SystemProxy.Supported = false
-		b.snapshot.BypassRules.TerminalBypass = "old.test"
+		b.snapshot.BypassRules.TerminalBypass, b.snapshot.BypassRules.SystemBypass = "old.test", "old.test"
 		m := bypassConfigModel(t, b)
 		m.locale = i18n.New(i18n.Chinese)
 		m, _ = update(m, tea.WindowSizeMsg{Width: size[0], Height: size[1]})
@@ -121,6 +126,7 @@ func TestTerminalOnlyRulesDoNotRequireDesktopReadback(t *testing.T) {
 	b := hostTUNBackend()
 	b.snapshot.Capabilities.SystemProxy.Supported = true
 	b.snapshot.SystemProxy.State = "error"
+	b.snapshot.BypassRules.TerminalBypass = "old.test"
 	m := bypassConfigModel(t, b)
 	defer m.stopRuntime()
 	m.activateNetwork(network.TerminalBypassSection)
@@ -282,8 +288,12 @@ func TestSystemBypassRefreshKeepsSavedBaselineWhenPreferencesChange(t *testing.T
 func TestBypassPreviewCondensesOnlyCompleteMatches(t *testing.T) {
 	b := hostTUNBackend()
 	b.snapshot.Capabilities.SystemProxy.Supported = true
+	b.snapshot.BypassRules = proxy.BypassRules{TerminalBypass: "old.test", SystemBypass: "old.test"}
 	m := bypassConfigModel(t, b)
 	defer m.stopRuntime()
+	for _, field := range []string{network.TerminalBypassField, network.SystemBypassField} {
+		m.network.Access.Areas[field].SetValue("")
+	}
 	m.locale = i18n.New(i18n.Chinese)
 	m.height = 45
 	view := func() string {
@@ -358,6 +368,7 @@ func TestBypassAddActionsTrackLayout(t *testing.T) {
 
 func TestTerminalBypassWarningIncludesInheritedWildcard(t *testing.T) {
 	b := hostTUNBackend()
+	b.snapshot.BypassRules.TerminalBypass = "work.test"
 	b.snapshot.TerminalBypass = app.BypassPreview{Inherited: "localhost,*", Current: "*", Custom: "work.test"}
 	m := bypassConfigModel(t, b)
 	defer m.stopRuntime()
@@ -366,4 +377,34 @@ func TestTerminalBypassWarningIncludesInheritedWildcard(t *testing.T) {
 	if !strings.Contains(ansi.Strip(strings.Join(doc.Lines, "\n")), m.tr("bypass.all")) {
 		t.Fatal("inherited wildcard did not warn about direct connections")
 	}
+}
+
+func TestSpecificBypassAppearsOnlyWithSavedEntries(t *testing.T) {
+	b := hostTUNBackend()
+	m := bypassConfigModel(t, b)
+	sections := func() (terminal, system bool) {
+		m.layout()
+		return slices.Contains(m.network.Controls, network.TerminalBypassSection), slices.Contains(m.network.Controls, network.SystemBypassSection)
+	}
+	if terminal, system := sections(); terminal || system {
+		t.Fatal("empty specific rules are still offered")
+	}
+	m.closeNetwork()
+	m.snapshot.BypassRules.SystemBypass = "old.test"
+	b.snapshot.BypassRules.SystemBypass = "old.test"
+	m.activate("network.bypassDetails")
+	if terminal, system := sections(); terminal || !system {
+		t.Fatal("saved entries cannot be reviewed")
+	}
+	m.activateNetwork(network.SystemBypassSection)
+	m.network.Textarea(network.SystemBypassField).SetValue("")
+	if _, system := sections(); !system {
+		t.Fatal("clearing the draft hid it before saving")
+	}
+	m, _ = update(m, actionCmd(t, m.activateNetwork("ports.save"))())
+	m.activate("network.bypassDetails")
+	if _, system := sections(); system || m.network.BypassOriginal.SystemBypass != "" {
+		t.Fatal("cleared entries are still offered")
+	}
+	m.stopRuntime()
 }

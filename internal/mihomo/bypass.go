@@ -6,19 +6,17 @@ import (
 	"strings"
 )
 
-// The bypass list yields these rules. The first IP rule only sees literal
-// addresses, so subscription domain rules never trigger an early DNS lookup.
-// The last one resolves domains that are about to reach the catch-all rule.
+// GEO entries in the bypass list yield these rules. The IP rule resolves
+// domains, so it belongs after every rule that can decide without DNS.
 const (
-	bypassChinaSite     = "GEOSITE,cn,DIRECT"
-	bypassChinaIP       = "GEOIP,CN,DIRECT,no-resolve"
-	bypassChinaResolved = "GEOIP,CN,DIRECT"
+	bypassChinaSite = "GEOSITE,cn,DIRECT"
+	bypassChinaIP   = "GEOIP,CN,DIRECT"
 )
 
 // bypassRules converts the shared bypass list for traffic that never reads
 // NO_PROXY or the desktop list, such as TUN. Explicit destinations put cheap
 // domain checks before networks. GEO entries are placed separately.
-func bypassRules(list string) (explicit, china []any, resolved bool) {
+func bypassRules(list string) (explicit []any, site, ip bool) {
 	var networks []any
 	for entry := range strings.SplitSeq(list, ",") {
 		prefix, err := netip.ParsePrefix(entry)
@@ -28,9 +26,9 @@ func bypassRules(list string) (explicit, china []any, resolved bool) {
 		switch {
 		case entry == "":
 		case entry == "geosite:cn":
-			china = append([]any{bypassChinaSite}, china...)
+			site = true
 		case entry == "geoip:cn":
-			china, resolved = append(china, bypassChinaIP), true
+			ip = true
 		case err != nil:
 			domain := strings.TrimPrefix(strings.TrimPrefix(entry, "*"), ".")
 			explicit = append(explicit, "DOMAIN-SUFFIX,"+domain+",DIRECT")
@@ -40,20 +38,32 @@ func bypassRules(list string) (explicit, china []any, resolved bool) {
 			networks = append(networks, "IP-CIDR6,"+prefix.String()+",DIRECT,no-resolve")
 		}
 	}
-	return append(explicit, networks...), china, resolved
+	return append(explicit, networks...), site, ip
+}
+
+func isChinaRule(rule, kind string) bool {
+	actual, payload, _ := RuleFields(rule)
+	return actual == kind && strings.EqualFold(strings.TrimSpace(payload), "cn")
+}
+
+func resolvesChinaIP(rule string) bool {
+	return isChinaRule(rule, "GEOIP") && !strings.Contains(strings.ToLower(rule), "no-resolve")
 }
 
 // applyBypass orders generated rules from specific to general:
 //  1. destinations the user listed, before everything else;
 //  2. the profile's own prepended rules;
 //  3. leading subscription rules that block or connect directly, such as ads;
-//  4. mainland China, before the first rule that may use a node;
-//  5. the remaining rules, with a resolved China check before the catch-all.
+//  4. mainland China domains, before the first rule that may use a node;
+//  5. the remaining rules;
+//  6. mainland China IPs, in place of the subscription's own rule for them or
+//     right before the catch-all.
 //
+// Subscription rules that these shadow are omitted, so each appears once.
 // A configuration without outbounds is already direct.
 func applyBypass(cfg map[string]any, custom int, list string) error {
-	explicit, china, resolved := bypassRules(list)
-	if len(explicit)+len(china) == 0 || !hasOutbounds(cfg) {
+	explicit, site, ip := bypassRules(list)
+	if len(explicit) == 0 && !site && !ip || !hasOutbounds(cfg) {
 		return nil
 	}
 	rules, err := configRules(cfg)
@@ -61,32 +71,42 @@ func applyBypass(cfg map[string]any, custom int, list string) error {
 		return err
 	}
 	custom = min(custom, len(rules))
+	own, rest := rules[:custom], rules[custom:]
+	// A prepended rule for the same destinations has already decided.
+	site = site && !slices.ContainsFunc(own, func(rule string) bool { return isChinaRule(rule, "GEOSITE") })
+	ip = ip && !slices.ContainsFunc(own, resolvesChinaIP)
 	catchAll := func(rule string) bool {
 		kind, _, target := RuleFields(rule)
 		return kind == "MATCH" && target != "PASS" && target != "PASS-RULE"
 	}
-	builtin := builtinTargets(cfg)
-	at := custom
-	for at < len(rules) && !catchAll(rules[at]) {
-		kind, _, target := RuleFields(rules[at])
-		if kind == "SUB-RULE" || !builtin[target] {
-			break
+	position := func(stop func(string) bool) int {
+		if at := slices.IndexFunc(rest, stop); at >= 0 {
+			return at
 		}
-		at++
+		return len(rest)
 	}
-	match := slices.IndexFunc(rules[custom:], catchAll)
+	builtin := builtinTargets(cfg)
+	siteAt := position(func(rule string) bool {
+		kind, _, target := RuleFields(rule)
+		return kind == "SUB-RULE" || !builtin[target] || isChinaRule(rule, "GEOSITE") || catchAll(rule)
+	})
+	ipAt := position(func(rule string) bool { return resolvesChinaIP(rule) || catchAll(rule) })
+
 	entries := explicit
-	for i, rule := range rules {
-		if i == at {
-			entries = append(entries, china...)
-		}
-		if resolved && match >= 0 && i == custom+match {
-			entries = append(entries, bypassChinaResolved)
-		}
+	for _, rule := range own {
 		entries = append(entries, rule)
 	}
-	if at == len(rules) {
-		entries = append(entries, china...)
+	for i := range len(rest) + 1 {
+		if site && i == siteAt {
+			entries = append(entries, bypassChinaSite)
+		}
+		if ip && i == ipAt {
+			entries = append(entries, bypassChinaIP)
+		}
+		if i == len(rest) || site && i >= siteAt && isChinaRule(rest[i], "GEOSITE") || ip && i >= ipAt && isChinaRule(rest[i], "GEOIP") {
+			continue
+		}
+		entries = append(entries, rest[i])
 	}
 	cfg["rules"] = entries
 	return nil

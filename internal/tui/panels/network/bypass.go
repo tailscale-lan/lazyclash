@@ -36,6 +36,14 @@ func (p *Model) InitBypass(r proxy.BypassRules) {
 	}
 }
 
+// HasSpecificBypass reports entries saved before the shared rules covered them.
+func (p *Model) HasSpecificBypass(section string) bool {
+	if section == TerminalBypassSection {
+		return p.BypassOriginal.TerminalBypass != ""
+	}
+	return p.BypassOriginal.SystemBypass != ""
+}
+
 // Folded fields remain part of the draft and are validated before any write.
 func (p *Model) BypassValues() (proxy.BypassRules, proxy.BypassScope, error) {
 	fields := p.Access.Areas
