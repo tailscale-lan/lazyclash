@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.0
 
 - 内核改为 [Rain Core](https://github.com/Hoxiee/rain-core)，不再提供 Alpha 渠道检查。
 - 程序内置内核和 GEO 数据库，首次安装无需联网。
@@ -12,7 +12,7 @@
 - Add Bypass China to connect Chinese domains and IPs directly. On for new installs, off for existing ones.
 - Send an HWID with subscription downloads for panels that limit devices. Customize or disable it in Advanced Settings.
 
-## v0.2.0
+### 来自上游 v0.2.0 / From upstream v0.2.0
 
 - 简化首次安装，支持断点续传和重复安装检测。首次安装 Mihomo 可沿用安装脚本选定的镜像。
 - 开启终端代理时可一并启动 Mihomo，终端和系统代理可共用绕过规则。
