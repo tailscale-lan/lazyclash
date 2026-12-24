@@ -2,9 +2,11 @@
 
 ## v0.2.2
 
+- 不再内置内核和 GEO 数据库，首次安装时在线下载，与上游一致。已安装的内核和数据库不受影响。
 - 「添加绕过中国」只生成一条 `GEOIP,CN` 规则，并替换订阅中的同类规则，规则页面不再出现重复项。
 - 移除「终端代理专用」和「系统代理专用」规则，统一使用公共规则。已保存的专用规则继续生效，清空后不再显示。
 
+- Stop embedding the core and GEO databases. The first install downloads them, as upstream does. Installed files are unaffected.
 - Bypass China now adds a single `GEOIP,CN` rule and replaces the subscription's own, so the Rules page shows no duplicates.
 - Remove the terminal-specific and system-specific rule lists in favor of shared rules. Saved entries still apply and disappear once cleared.
 

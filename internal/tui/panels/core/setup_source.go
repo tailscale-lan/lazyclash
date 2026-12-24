@@ -147,9 +147,6 @@ func (d *builder) installButton() modal.Action {
 	if d.Model.LocalMode {
 		label = d.Locale.T("dashboard.setup.installLocal")
 	}
-	if d.Model.UsesBundle() {
-		label = d.Locale.T("dashboard.setup.installBundled")
-	}
 	return modal.Action{ID: "install", Label: label}
 }
 

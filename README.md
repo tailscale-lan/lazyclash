@@ -21,7 +21,6 @@
 本项目基于 [lazyclash](https://github.com/lazyclash/lazyclash)，在上游功能之外做了以下改动。
 
 - **内核**：使用 [Rain Core](https://github.com/Hoxiee/rain-core)，安装和升级都从它的正式版获取。
-- **离线首装**：程序内置内核和四份 GEO 数据库，首次安装无需联网。
 - **绕过中国**：在「设置 → 代理设置 → 绕过规则」中点击「添加绕过中国」，国内域名和 IP 即可直连。公共规则对虚拟网卡同样有效。
 - **HWID**：下载订阅时发送设备标识，支持限制设备数的 Remnawave 等面板。在「设置 → 通用设置 → 高级设置」中修改，填 `off` 关闭。
 
@@ -45,16 +44,15 @@ curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/script
 
 ### 从源码构建
 
-需要 Go、Python 3 和 make。构建时会下载并校验要内置的文件，得到的程序可以复制到离线设备使用。
+需要 Go 和 make。
 
 ```sh
 make build                # 当前架构，输出 bin/lazyclash
-make build GOARCH=arm64   # 指定架构
-make build-lite           # 不内置内核，首次安装时下载
+GOARCH=arm64 make build   # 指定架构
 ```
 
 ## 首次启动
 
 1. 运行 `lazyclash`。若通过脚本安装后提示找不到命令，可直接运行 `~/.local/bin/lazyclash`。
-2. 按向导安装内置的内核，然后导入订阅链接或本地 YAML 配置。
+2. 按向导下载并安装内核，然后导入订阅链接或本地 YAML 配置。
 3. 回到「概览」，在「内核状态」中选择「启动」。

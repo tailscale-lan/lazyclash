@@ -36,7 +36,6 @@ type Info struct {
 	URL      string `json:"url"`
 	Size     int64  `json:"size"` // Observed HTTP transfer size; zero means unknown.
 	Platform string `json:"platform"`
-	Bundled  bool   `json:"bundled,omitempty"` // Embedded in this client; no request is needed.
 }
 
 // Resolver exposes HTTP and architecture seams for local fixtures. Production
@@ -83,9 +82,6 @@ func releaseAssets(version, arch string, amd64Level int) ([]string, error) {
 	// Upstream is retiring compatible; both it and v1 use GOAMD64=v1.
 	return append(candidates, asset, "mihomo-linux-amd64-compatible-"+version+".gz"), nil
 }
-
-// AssetURL is the public address of a release asset.
-func AssetURL(version, asset string) string { return releaseFiles + version + "/" + asset }
 
 func (r Resolver) client(cfg download.Config, timeout time.Duration) (*http.Client, error) {
 	if err := cfg.Validate(); err != nil {
@@ -135,7 +131,7 @@ func (r Resolver) Resolve(ctx context.Context, selection string, cfg download.Co
 		defer client.CloseIdleConnections()
 	}
 	for _, asset := range candidates {
-		release := Info{Version: version, Asset: asset, URL: AssetURL(version, asset), Platform: "linux/" + arch}
+		release := Info{Version: version, Asset: asset, URL: releaseFiles + version + "/" + asset, Platform: "linux/" + arch}
 		size, missing, err := probeFile(ctx, client, release.URL, cfg)
 		if err != nil {
 			return Info{}, err
@@ -161,7 +157,7 @@ func validRelease(r Info) error {
 	if err != nil || r.Platform != "linux/"+arch || !matched {
 		return diag.New("diagnostic.release.platformMismatch", "release asset does not match its Linux platform")
 	}
-	if r.URL != AssetURL(r.Version, r.Asset) {
+	if r.URL != releaseFiles+r.Version+"/"+r.Asset {
 		return diag.New("diagnostic.release.unofficialURL", "release file URL is not the expected official GitHub asset")
 	}
 	if r.Size < 0 || r.Size > MaxArchiveSize {

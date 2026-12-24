@@ -26,19 +26,11 @@ func (w *Model) SourceSelector(locale i18n.Localizer, icons widget.Icons) widget
 	if w.UpdateCheck.LatestVersion != "" {
 		stable = locale.T("dashboard.setup.stableRelease", layout.Clean(w.UpdateCheck.LatestVersion))
 	}
-	if w.UpdateCheck.Bundled {
-		stable = locale.T("dashboard.setup.bundledRelease", layout.Clean(w.UpdateCheck.LatestVersion))
-	}
 	return widget.Select{Icons: icons, Value: value, Layout: widget.SelectField, Items: []widget.MenuItem{
 		{ID: "stable", Label: stable},
 		{ID: "specific", Label: locale.T("dashboard.setup.pinned")},
 		{ID: "local", Label: locale.T("dashboard.setup.file")},
 	}}
-}
-
-// UsesBundle reports whether the selected core is embedded in this client.
-func (w *Model) UsesBundle() bool {
-	return !w.LocalMode && !w.Specific && w.UpdateCheck.Bundled
 }
 
 // SourceForm presents the same source, tag and local file inputs on the
@@ -100,9 +92,6 @@ func (f SourceForm) render(action layout.Block) layout.Block {
 		input := w.Local
 		input.Placeholder = localPathExample
 		routeField = f.labeled("dashboard.setup.coreFile", routeWidth, f.Field("local", input, routeWidth))
-	} else if w.UsesBundle() {
-		hint := theme.Render(layout.Crop(f.Locale.T("dashboard.setup.bundledHelp"), routeWidth), theme.Muted, f.Controls.Surface, f.Controls.Dim)
-		routeField = f.labeled("dashboard.setup.downloadMethod", routeWidth, layout.Block{Lines: []string{layout.Pad(hint, routeWidth)}})
 	} else {
 		routeField = f.labeled("dashboard.setup.downloadMethod", routeWidth, f.downloadMethod(routeWidth))
 		if w.Specific {
@@ -232,7 +221,7 @@ func (f SourceForm) Field(action string, input textinput.Model, width int) layou
 
 func (f SourceForm) routeAddress(width int) layout.Block {
 	w := f.Model
-	if !f.Inline || w.LocalMode || w.UsesBundle() || f.Address == nil {
+	if !f.Inline || w.LocalMode || f.Address == nil {
 		return layout.Block{}
 	}
 	input := *f.Address

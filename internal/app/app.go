@@ -12,7 +12,6 @@ import (
 	"github.com/nelvko/lazyclash/internal/diag"
 	"github.com/nelvko/lazyclash/internal/download"
 	"github.com/nelvko/lazyclash/internal/mihomo"
-	"github.com/nelvko/lazyclash/internal/mihomo/bundle"
 	"github.com/nelvko/lazyclash/internal/mihomo/controller"
 	"github.com/nelvko/lazyclash/internal/mihomo/release"
 	"github.com/nelvko/lazyclash/internal/prefs"
@@ -54,7 +53,6 @@ type App struct {
 	DownloadGeo     func(context.Context, string, string, download.Config, func(download.Progress)) error
 	TestFile        func(context.Context, release.Info, download.Config) error
 	DiskSpace       func(string) (uint64, error)
-	Bundle          *bundle.Bundle // Nil when this client carries no offline files.
 }
 
 func New(home, name string) (*App, error) {
@@ -77,7 +75,7 @@ func New(home, name string) (*App, error) {
 	if platformErr != nil && runtime.GOOS == "linux" {
 		return nil, platformErr
 	}
-	a := &App{Home: root, SettingsDir: settingsDir, Name: name, Service: svc, PlatformError: platformErr, Version: mihomo.BinaryVersion, Validate: mihomo.Validate, Bundle: bundle.Embedded()}
+	a := &App{Home: root, SettingsDir: settingsDir, Name: name, Service: svc, PlatformError: platformErr, Version: mihomo.BinaryVersion, Validate: mihomo.Validate}
 	if defaultUser {
 		if err := a.resolveUserBinding(); err != nil {
 			return nil, err

@@ -18,6 +18,7 @@ cp scripts/{install.sh,install-online.sh,verify-install-linux.sh,shell-startup-p
 other=lazyclash-scopes-$(openssl rand -hex 6)
 export CGO_ENABLED=0
 go build -ldflags "-X github.com/nelvko/lazyclash/internal/app.DefaultService=$other" -o "$payload/lazyclash-other" .
+go build -o "$payload/lazyclash-fixture" ./scripts/fixture
 
 # The first user grant for a release requires a published digest. Exercise
 # that flow with a dev build and use the versioned snapshot for installation.
@@ -29,9 +30,6 @@ for version in dev v0.2.0; do
   tar -xzf "bin/packages/lazyclash_${version}_linux_amd64.tar.gz" -C "$dest"
   test "$(sha256sum < "$dest/lazyclash" | cut -d' ' -f1)" = "$(cat bin/release-meta/lazyclash_linux_amd64.sha256)"
 done
-
-# The guest has no network. Reuse the GEO databases that make package fetched.
-go build -tags bundle -o "$payload/lazyclash-fixture" ./scripts/fixture
 
 curl -fsSL --retry 3 --max-time 120 -o "$stage/mihomo.gz" \
   https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-linux-amd64-v1-v1.19.34.gz

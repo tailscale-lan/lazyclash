@@ -21,7 +21,6 @@
 This project is based on [lazyclash](https://github.com/lazyclash/lazyclash) and makes these changes:
 
 - **Core**: [Rain Core](https://github.com/Hoxiee/rain-core) replaces the official Mihomo builds for installs and upgrades.
-- **Offline first install**: the binary embeds the core and four GEO databases, so the first install needs no network.
 - **Bypass China**: select **Add China bypass** in **Settings → Proxy Settings → Bypass Rules** to connect Chinese domains and IPs directly. Shared rules also apply to TUN.
 - **HWID**: subscription downloads identify the device, as required by panels with device limits such as Remnawave. Change it in **Settings → General → Advanced Settings**, or enter `off` to disable it.
 
@@ -45,16 +44,15 @@ curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/script
 
 ### Build from source
 
-You need Go, Python 3 and make. The build downloads and verifies the embedded files. You can then copy the binary to an offline machine.
+You need Go and make.
 
 ```sh
 make build                # current architecture, writes bin/lazyclash
-make build GOARCH=arm64   # another architecture
-make build-lite           # no embedded core; the first install downloads it
+GOARCH=arm64 make build   # another architecture
 ```
 
 ## First launch
 
 1. Run `lazyclash`. If you used the install script and your shell can't find the command, run `~/.local/bin/lazyclash`.
-2. Follow the wizard to install the built-in core, then import a subscription URL or a local YAML file.
+2. Follow the wizard to download and install the core, then import a subscription URL or a local YAML file.
 3. Return to **Overview** and select **Start** under **Core Status**.

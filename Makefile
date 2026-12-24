@@ -1,17 +1,9 @@
-.PHONY: bundle build-lite build run test check race i18n-check clean-test-artifacts package
+.PHONY: build run test check race i18n-check clean-test-artifacts package
 record = python3 -B scripts/test_artifacts.py
 packages = ./... github.com/charmbracelet/ultraviolet/...
 RACE_TIMEOUT ?= 40m
 
-GOARCH ?= $(shell go env GOARCH)
-
-# The packaged client embeds Rain Core and the GEO databases.
-bundle:
-	python3 -B scripts/fetch-bundle.py $(GOARCH)
-build: bundle
-	./scripts/project-go build -tags=bundle -o bin/lazyclash .
-# Without the bundle the first installation downloads the core.
-build-lite:
+build:
 	./scripts/project-go build -o bin/lazyclash .
 run: build
 	./bin/lazyclash

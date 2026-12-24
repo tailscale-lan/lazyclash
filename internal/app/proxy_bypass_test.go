@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/nelvko/lazyclash/internal/prefs"
 	"github.com/nelvko/lazyclash/internal/proxy"
 	"github.com/nelvko/lazyclash/internal/proxy/shellproxy"
 	"github.com/nelvko/lazyclash/internal/testutil"
@@ -77,5 +78,38 @@ func TestSystemBypassAppliedRequiresMatchingReadback(t *testing.T) {
 		if current.BypassApplied() {
 			t.Fatalf("unconfirmed readback presented as applied: %+v", current)
 		}
+	}
+}
+
+func TestSharedBypassReachesDeployedRules(t *testing.T) {
+	a, _ := installedApp(t)
+	ctx := t.Context()
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("XDG_CURRENT_DESKTOP", "")
+	path := fixtureFile(t, "profile.yaml", []byte("proxy-groups: [{name: ROUTE, type: select, proxies: [DIRECT]}]\nrules: ['GEOIP,CN,DIRECT', 'MATCH,ROUTE']\n"))
+	testutil.NoError(t, addTestSubscription(ctx, a, "saved", path))
+	testutil.NoError(t, a.Apply(ctx, "saved"))
+	saved := proxy.BypassRules{}
+	for list, want := range map[string]int{"ip.sb," + proxy.ChinaBypass: 4, "": 2} {
+		draft := proxy.BypassRules{CommonBypass: list}
+		testutil.NoError(t, a.SaveBypassRules(ctx, saved, draft))
+		saved = draft
+		s, err := a.Snapshot(ctx)
+		if rules := generatedDocument(t, a)["rules"].([]any); err != nil || s.CoreBypassPending || len(rules) != want {
+			t.Fatalf("%q deployed %v, %v", list, rules, err)
+		}
+		if s.TerminalBypass.Custom != strings.TrimSuffix(strings.TrimSuffix(list, proxy.ChinaBypass), ",") {
+			t.Fatalf("GEO entries reached NO_PROXY: %q", s.TerminalBypass.Custom)
+		}
+	}
+	// A client from before this setting saved the list without the core.
+	testutil.NoError(t, prefs.Edit(ctx, a.Home, a.SettingsDir, func(p *prefs.Values) error { p.CommonBypass = "ip.sb"; return nil }))
+	saved.CommonBypass = "ip.sb"
+	if s, err := a.Snapshot(ctx); err != nil || !s.CoreBypassPending {
+		t.Fatal("missing core rules were not reported", err)
+	}
+	testutil.NoError(t, a.SaveBypassRules(ctx, saved, saved))
+	if rules := generatedDocument(t, a)["rules"].([]any); len(rules) != 3 || rules[0] != "DOMAIN-SUFFIX,ip.sb,DIRECT" {
+		t.Fatal(rules)
 	}
 }

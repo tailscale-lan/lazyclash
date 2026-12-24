@@ -20,7 +20,7 @@ lazyclash core upgrade --yes --download-method environment
 
 未安装的实例在概览显示安装区。第一次使用时，尺寸和色彩支持的终端直接显示[全屏安装表单](theme-mariana.md#首次安装)。按 Esc 可进入导航。无法管理内核的平台直接显示原因。Linux 架构缺少受支持的在线发行包时，页面提供本地二进制安装入口。
 
-安装包内置内核时，首次安装直接使用内置版本，不查询远程版本。未内置时，概览就绪后就执行 `CheckUpdate(stable)` 只读查询。查询期间可以切换安装来源。明确点击「下载并安装」或在该按钮上按 Enter 后，才固定版本、解析安装包并执行预检。
+可在线安装时，概览就绪后就执行 `CheckUpdate(stable)` 只读查询。查询期间可以切换安装来源。明确点击「下载并安装」或在该按钮上按 Enter 后，才固定版本、解析安装包并执行预检。
 
 「更换版本…」复用概览安装区的「内核来源」表单，默认选「指定版本」。点「检查并继续」可预检所选版本或本地可执行文件，确认页会显示版本变化和生效时机，默认聚焦「返回」。两个版本相同时，可以勾选「重新安装同版本」并重新预检。点「确认更换」后才会部署文件，正在运行的进程会在手动重启后加载该文件。
 
@@ -30,20 +30,9 @@ lazyclash core upgrade --yes --download-method environment
 
 `core install --core-version ...`、本地安装和显式重装只发布文件，保留当前进程。要切换正在运行的内核版本并验证运行状态，可使用 `core upgrade`。
 
-### 内置内核与离线首装
-
-`make build` 和发行包使用 `bundle` 构建标签，把以下文件嵌入客户端。
-
-- Rain Core：版本和 SHA-256 固定在 [`core.json`](../internal/mihomo/bundle/core.json)。amd64 使用 v1 构建，兼容所有 x86-64 CPU。
-- 四份 GEO 数据库：构建时取上游最新版并校验摘要。
-
-首次安装默认选中内置版本，解压前核对 SHA-256，随后写出 GEO 数据库，全程不联网。指定与内置版本相同的标签时也使用内置文件。要在首装时使用其他版本或 CPU 等级更高的构建，请指定版本在线安装，或安装后升级。已有安装的升级检查仍查询远程正式版。用 `core install --bin` 安装本地内核后，首次应用需要 GEO 数据的配置时，也会从内置文件补齐缺少的数据库。
-
-更换内置版本时，修改 `core.json` 中的版本和两种架构的摘要，再运行 `make bundle`。下载的文件位于 `internal/mihomo/bundle/assets/`，不提交到仓库。`make build-lite` 不嵌入这些文件。
-
 ### 在线首装的 GeoData
 
-内置数据库的客户端直接写出下列文件。其他情况下，首次在线安装先部署内核和实例的托管定义，再沿用本次下载方式准备以下四份官方数据库。
+首次在线安装先部署内核和实例的托管定义，再沿用本次下载方式准备以下四份官方数据库。
 
 | `geox-url` 项 | 本地文件 | 用途 |
 | --- | --- | --- |
@@ -105,6 +94,6 @@ TUI 在当前弹窗保留查询结果。用户可手动重新检查，查询失�
 - [官方 FAQ](https://github.com/MetaCubeX/mihomo/wiki/FAQ) 的 v1/v2/v3 表示 CPU 指令集等级，具体要求见 [Go AMD64 最低要求](https://go.dev/wiki/MinimumRequirements#amd64)。旧 Linux 2.6.32～3.1 的 `go123` 构建未加入：lazyclash 自身 Go 1.26 已要求 Linux 3.2 以上。ARM32、MIPS、其他 Linux 架构仍未扩大支持范围。
 - 正式版从 `checksums.txt` 固定版本号，以构建命名规则下载文件。版本文本与文件均经过用户明确选择的下载方式，没有 GitHub Release API 或摘要查询回退。当前不校验上游预期摘要；下载信任包含所选加速站，HTTP 前缀也没有 HTTPS 的传输保护。
 
-参考 [Clash Verge Rev v2.5.9 core_upgrade.rs](https://github.com/clash-verge-rev/clash-verge-rev/blob/v2.5.9/src-tauri/src/feat/core_upgrade.rs) 的版本文本、资源命名、有限下载和执行版本验证策略。本项目保留已有 CPU 能力选择、独立只读检查、明确确认升级、文件锁、下载器、安装记录和恢复日志。Verge 的构建脚本随 Tauri sidecar 打包内核与应用内升级属于不同链路；lazyclash 内置的内核只用于首次安装，也没有引入 Tauri 应用更新签名。
+参考 [Clash Verge Rev v2.5.9 core_upgrade.rs](https://github.com/clash-verge-rev/clash-verge-rev/blob/v2.5.9/src-tauri/src/feat/core_upgrade.rs) 的版本文本、资源命名、有限下载和执行版本验证策略。本项目保留已有 CPU 能力选择、独立只读检查、明确确认升级、文件锁、下载器、安装记录和恢复日志。Verge 的构建脚本随 Tauri sidecar 打包内核与应用内升级属于不同链路；本次没有为 lazyclash 内置内核，也没有引入 Tauri 应用更新签名。
 
 安装后计算的本地 SHA256 只用于后续文件修改检测、事务保护与恢复材料身份核对，不作为独立的上游真实性证明。gzip CRC 检查传输/压缩内容的自洽性，`-v` 检查可执行文件自报的版本；不将它们描述为官方摘要或签名校验。

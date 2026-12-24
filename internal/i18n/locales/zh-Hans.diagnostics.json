@@ -118,8 +118,6 @@
   "diagnostic.source.hwidFile": "保存的设备标识无效，请在高级设置中填写 HWID",
   "diagnostic.source.hwidRequired": "该订阅要求设备标识，请在高级设置中启用 HWID",
   "diagnostic.source.hwidLimit": "该订阅的设备数已达上限，请在服务商面板中移除旧设备",
-  "diagnostic.bundle.changed": "内置内核与已确认的版本不一致，请重新准备安装",
-  "diagnostic.bundle.damaged": "lazyclash 内置文件已损坏，请重新安装 lazyclash",
   "diagnostic.source.webPage": "该链接返回的是网页",
   "diagnostic.source.emptyResponse": "订阅链接返回了空内容",
   "diagnostic.source.unrecognized": "返回的内容无法识别为订阅",

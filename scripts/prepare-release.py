@@ -61,5 +61,4 @@ for module in sorted(modules):
         raise SystemExit(f"Missing dependency license for {name}")
     notices.append(name)
     notices.extend(path.read_text(encoding="utf-8") for path in files)
-notices.append(Path("internal/mihomo/bundle/NOTICE.txt").read_text(encoding="utf-8"))
 (output / "THIRD_PARTY_NOTICES.txt").write_text("\n\n".join(notices), encoding="utf-8")

@@ -151,7 +151,7 @@ macOS 上可将 `sha256sum` 换成 `shasum -a 256`。`make build`、`go install 
 
 在 Git 仓库中执行 `make build` 后，检查 `./bin/lazyclash --version` 和 `./bin/lazyclash -v` 输出相同，且与 `./bin/lazyclash about | head -n 1` 中的版本一致。开发版显示 `dev (提交号前八位)`，构建时有未提交改动应带 `-dirty`。使用 `-buildvcs=false` 构建开发版时，三处均回退为 `dev`。
 
-`make package` 会下载要内置的内核和 GEO 数据库，需要联网。私有的个人仓库不生成来源证明。
+私有的个人仓库不生成来源证明。
 
 每个归档都带有项目的 `LICENSE` 和 `THIRD_PARTY_NOTICES.txt`。后者由打包脚本按两种 Linux 架构实际依赖的模块生成，包含 Go 标准库、替换后的 Ultraviolet 版本和依赖的许可声明。网站字体和图标的许可随站点构建为 `licenses.txt`。
 

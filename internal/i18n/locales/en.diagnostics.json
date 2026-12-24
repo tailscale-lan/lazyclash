@@ -118,8 +118,6 @@
   "diagnostic.source.hwidFile": "the saved device ID is invalid; set HWID in advanced settings",
   "diagnostic.source.hwidRequired": "this subscription requires a device ID; enable HWID in advanced settings",
   "diagnostic.source.hwidLimit": "this subscription reached its device limit; remove an old device from the provider's panel",
-  "diagnostic.bundle.changed": "the bundled core differs from the reviewed version; prepare installation again",
-  "diagnostic.bundle.damaged": "the files bundled with lazyclash are damaged; reinstall lazyclash",
   "diagnostic.source.webPage": "This link returned a web page.",
   "diagnostic.source.emptyResponse": "The subscription link returned empty content.",
   "diagnostic.source.unrecognized": "The response could not be recognized as a subscription.",
