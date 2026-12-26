@@ -1,0 +1,10 @@
+{
+  "dashboard.interface.title": "Interface",
+  "dashboard.interface.keyHints": "Shortcut Hints",
+  "dashboard.interface.keyHintsOn": "On",
+  "dashboard.interface.keyHintsOff": "Off",
+  "keyHints.saveFailed": "Could not save Shortcut Hints: %s",
+  "navigation.drawer": "↑↓ Pages · → Content · ← Close · A About",
+  "navigation.content": "↑↓ Scroll · Tab Controls · ←/Esc Back",
+  "overview.cardHint": "Enter Controls · ↑↓ Cards · Tab Next · ←/Esc Back"
+}

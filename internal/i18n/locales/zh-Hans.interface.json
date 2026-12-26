@@ -1,0 +1,10 @@
+{
+  "dashboard.interface.title": "界面",
+  "dashboard.interface.keyHints": "快捷键提示",
+  "dashboard.interface.keyHintsOn": "开启",
+  "dashboard.interface.keyHintsOff": "关闭",
+  "keyHints.saveFailed": "无法保存「快捷键提示」设置：%s",
+  "navigation.drawer": "↑↓ 切页 · → 内容 · ← 关闭 · A 关于",
+  "navigation.content": "↑↓ 滚动 · Tab 控件 · ←/Esc 返回",
+  "overview.cardHint": "Enter 控件 · ↑↓ 卡片 · Tab 下一项 · ←/Esc 返回"
+}

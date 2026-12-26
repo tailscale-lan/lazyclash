@@ -1,0 +1,10 @@
+{
+  "diagnostic.api.requestTimeout": "Mihomo controller request timed out",
+  "diagnostic.proxyDelay.capacity": "Too many proxy tests are queued. Wait or cancel a test.",
+  "diagnostic.proxyDelay.closed": "The latency test session has ended.",
+  "diagnostic.proxyDelay.empty": "There are no testable proxies.",
+  "diagnostic.proxyDelay.oversized": "This group has too many proxies for one latency test.",
+  "diagnostic.proxyDelay.result": "The latency test returned an invalid result.",
+  "proxies.delay_members_unavailable": "Latency tests unavailable",
+  "proxies.test_error": "Request failed"
+}

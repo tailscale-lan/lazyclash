@@ -1,0 +1,17 @@
+{
+  "empty.loading": "Loading…",
+  "empty.read_failed": "Could not read data",
+  "empty.service_unavailable": "Could not read core service status",
+  "empty.retry": "Retry",
+  "empty.clear_filters": "Clear filters",
+  "empty.clear_filters_hint": "Enter Clear filters",
+  "empty.profiles.none": "No saved profiles",
+  "empty.providers.read_failed": "Could not read providers",
+  "empty.rules.failed": "Could not load rules",
+  "empty.rules.invalid_search": "Correct the regular expression or clear the search.",
+  "empty.rules.clear_search": "Clear search",
+  "empty.proxies.failed": "Could not load proxy groups",
+  "empty.rules.clear_hint": "Enter Clear search · Esc Back",
+  "empty.connections.retry_hint": "Enter Retry",
+  "logs.waiting": "Waiting for new logs"
+}

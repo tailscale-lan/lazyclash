@@ -1,0 +1,62 @@
+name: Draft client release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    if: github.repository == 'lazyclash/lazyclash' && github.event.created
+    uses: ./.github/workflows/ci.yml
+
+  draft:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Require a release tag
+        run: |
+          number='(0|[1-9][0-9]*)'
+          pattern="^v${number}\.${number}\.${number}(-(alpha|beta|rc)\.${number})?$"
+          [[ "$GITHUB_REF_NAME" =~ $pattern ]]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the draft body for this tag
+        run: python3 scripts/release-notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Build and upload a draft for manual review
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: v2.20.6
+          args: release --clean --draft --release-notes ${{ runner.temp }}/release-notes.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
+      - name: Attest the six client release assets
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          create-storage-record: false
+          subject-path: |
+            bin/packages/lazyclash_${{ github.ref_name }}_linux_amd64.tar.gz
+            bin/packages/lazyclash_${{ github.ref_name }}_linux_arm64.tar.gz
+            bin/packages/lazyclash_${{ github.ref_name }}_SHA256SUMS
+            bin/release-meta/version.txt
+            bin/release-meta/lazyclash_linux_amd64.sha256
+            bin/release-meta/lazyclash_linux_arm64.sha256
+      - name: Save the generated Cask for review after publication
+        if: "!contains(github.ref_name, '-')"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: homebrew-${{ github.ref_name }}
+          path: bin/packages/homebrew/Casks/lazyclash.rb
+          if-no-files-found: error

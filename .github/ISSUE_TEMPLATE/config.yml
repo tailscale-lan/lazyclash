@@ -1,0 +1,4 @@
+contact_links:
+  - name: Security vulnerability / 安全漏洞
+    url: https://github.com/lazyclash/lazyclash/security/policy
+    about: Read the reporting instructions / 查看安全问题报告说明

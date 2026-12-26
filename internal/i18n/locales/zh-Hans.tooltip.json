@@ -1,0 +1,20 @@
+{
+  "tooltip.updateProfiles": "更新全部",
+  "tooltip.copy": "复制",
+  "tooltip.profileMenu": "更多",
+  "tooltip.latencyHistory": "延迟历史（ms）",
+  "tooltip.testLatency": "测试延迟",
+  "tooltip.openGroup": "进入代理组",
+  "tooltip.expand": "展开",
+  "tooltip.collapse": "收起",
+  "tooltip.matchCase": "区分大小写",
+  "tooltip.wholeWord": "整词匹配",
+  "tooltip.regex": "正则表达式",
+  "tooltip.close": "关闭",
+  "tooltip.noticeDetails": "详情",
+  "tooltip.cancelTask": "取消任务",
+  "tooltip.latestLogs": "跳到最新",
+  "tooltip.shortcut": "? 说明",
+  "tooltip.editShortcut": "F1 说明",
+  "tooltip.dismiss": "Esc 关闭说明"
+}

@@ -1,0 +1,17 @@
+{
+  "empty.loading": "正在读取…",
+  "empty.read_failed": "读取失败",
+  "empty.service_unavailable": "无法读取内核服务状态",
+  "empty.retry": "重试",
+  "empty.clear_filters": "清除筛选",
+  "empty.clear_filters_hint": "Enter 清除筛选",
+  "empty.profiles.none": "暂无订阅",
+  "empty.providers.read_failed": "读取集合失败",
+  "empty.rules.failed": "规则读取失败",
+  "empty.rules.invalid_search": "请修正正则表达式或清除搜索。",
+  "empty.rules.clear_search": "清除搜索",
+  "empty.proxies.failed": "代理组读取失败",
+  "empty.rules.clear_hint": "Enter 清除搜索 · Esc 返回",
+  "empty.connections.retry_hint": "Enter 重试",
+  "logs.waiting": "等待新日志"
+}

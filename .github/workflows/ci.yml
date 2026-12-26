@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make check
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: v2.20.6
+          install-only: true
+      - run: goreleaser check
+      - run: make package
+      - name: Check the snapshot and run the packaged Linux client
+        working-directory: bin/packages
+        run: |
+          test "$(cat ../release-meta/version.txt)" = dev
+          test -s lazyclash_dev_linux_arm64.tar.gz
+          sha256sum -c lazyclash_dev_SHA256SUMS
+          for arch in amd64 arm64; do
+            tar -xOzf "lazyclash_dev_linux_${arch}.tar.gz" LICENSE | cmp - ../../LICENSE
+            tar -xOzf "lazyclash_dev_linux_${arch}.tar.gz" THIRD_PARTY_NOTICES.txt | cmp - ../release-meta/THIRD_PARTY_NOTICES.txt
+            digest=$(tar -xOzf "lazyclash_dev_linux_${arch}.tar.gz" lazyclash | sha256sum)
+            test "${digest%% *}" = "$(cat "../release-meta/lazyclash_linux_${arch}.sha256")"
+          done
+          grep -Fq 'github.com/nelvko/ultraviolet@' ../release-meta/THIRD_PARTY_NOTICES.txt
+          tar -xzf lazyclash_dev_linux_amd64.tar.gz
+          cmp install.sh ../../scripts/install.sh
+          test -x install.sh
+          revision=$(git rev-parse HEAD)
+          expected="dev (${revision:0:8})"
+          test "$(./lazyclash --version)" = "$expected"
+          test "$(./lazyclash -v)" = "$expected"
+          test "$(./lazyclash about | sed -n '1p')" = "lazyclash $expected"
+      - name: Verify the packaged client in native amd64 login shells
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fish zsh
+          python3 scripts/shell-startup-pty.py --installer "$PWD/bin/packages/install.sh"

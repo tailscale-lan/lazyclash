@@ -1,0 +1,10 @@
+{
+  "diagnostic.api.requestTimeout": "Mihomo 控制请求超时",
+  "diagnostic.proxyDelay.capacity": "排队中的延迟测试过多，请稍候或取消一轮测试。",
+  "diagnostic.proxyDelay.closed": "延迟测试会话已结束。",
+  "diagnostic.proxyDelay.empty": "没有可测试延迟的节点。",
+  "diagnostic.proxyDelay.oversized": "本组节点数量超过单次延迟测试容量。",
+  "diagnostic.proxyDelay.result": "延迟测试返回了无效结果。",
+  "proxies.delay_members_unavailable": "延迟测试暂不可用",
+  "proxies.test_error": "请求失败"
+}

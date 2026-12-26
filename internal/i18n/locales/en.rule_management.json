@@ -1,0 +1,9 @@
+{
+  "diagnostic.api.ruleProvidersResponse": "invalid Mihomo rule providers response",
+  "diagnostic.api.ruleProviderName": "rule provider name must not be empty",
+  "diagnostic.api.ruleProviderUnavailable": "rule provider is no longer available; refresh the provider list",
+  "diagnostic.api.ruleProviderInline": "inline rule providers have no external source to update",
+  "diagnostic.runtime.ruleProvidersChanged": "core changed while loading rule providers; refresh to read its current providers",
+  "diagnostic.runtime.ruleProviderChanged": "The core or configuration changed. Refresh the rule provider list.",
+  "diagnostic.runtime.ruleProviderNotRunning": "Mihomo is not running; start it before updating rule providers"
+}

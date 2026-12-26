@@ -1,0 +1,10 @@
+{
+  "yaml_editor.zoom": "放大",
+  "yaml_editor.unzoom": "还原",
+  "yaml_editor.paste": "粘贴",
+  "yaml_editor.format": "格式化",
+  "yaml_editor.paste_unavailable": "终端未提供剪贴板内容，请使用终端的粘贴命令。",
+  "yaml_editor.paste_invalid": "剪贴板包含此编辑器无法粘贴的字符。",
+  "yaml_editor.format_invalid": "请先修正 YAML 语法再格式化。",
+  "yaml_editor.format_limit": "此 YAML 太大，无法在内置编辑器中格式化。"
+}

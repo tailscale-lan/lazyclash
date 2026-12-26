@@ -1,0 +1,17 @@
+{
+  "diagnostic.settings.nameserver": "Check the DNS server on line %d. Enter one address per line.",
+  "dns.enable": "Enable instance override",
+  "dns.description": "Enable core DNS for all profiles in this instance. Turning this off keeps your saved options and restores the merged DNS configuration.",
+  "dns.inherit": "Inherit",
+  "dns.mode": "Enhanced mode",
+  "dns.ipv6": "Resolve IPv6 addresses",
+  "dns.upstreams": "Upstream DNS servers",
+  "dns.upstreamRule": "One address per line. Leave blank to inherit.",
+  "dns.tun": "TUN keeps DNS enabled while active.",
+  "dns.serverCount": "%d addresses",
+  "dns.choiceKeys": "←→ Move · Enter Select · Tab Next · Esc Cancel",
+  "keepalive.enable": "Enable TCP Keep Alive",
+  "keepalive.seconds": "s",
+  "keepalive.description": "Positive whole seconds. Leave blank to keep saved values.",
+  "keepalive.invalid": "Enter a positive whole number of seconds or leave blank to keep the saved value."
+}

@@ -1,0 +1,38 @@
+name: Linux amd64 acceptance
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/amd64.yml'
+      - 'scripts/verify-amd64.sh'
+      - 'scripts/service-scopes-e2e.py'
+
+permissions:
+  contents: read
+
+jobs:
+  debian:
+    if: github.repository == 'lazyclash/lazyclash' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: v2.20.6
+          install-only: true
+      - name: Prepare KVM and the Debian archive keyring
+        run: |
+          test -c /dev/kvm
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends acl debootstrap debian-archive-keyring qemu-system-x86
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+      - name: Run packaged clients and real Mihomo in an offline guest
+        run: ./scripts/verify-amd64.sh

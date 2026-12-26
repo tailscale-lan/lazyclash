@@ -1,0 +1,14 @@
+name: Feature request / 功能建议
+description: Describe a use case / 描述使用场景
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do? / 想解决什么问题？
+      description: Please omit subscription URLs, credentials, raw configs and logs. 请勿提供订阅地址、凭据、原始配置或日志。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested behavior and alternatives / 期望的操作方式和现有替代方案
