@@ -427,9 +427,10 @@ func (m *Frame) Activate(id string) tea.Cmd {
 
 func (m *Frame) OpenLink(index int, fromRule bool) {
 	m.CloseSearches()
-	if fromRule && !m.GroupInMode(m.Snapshot.Groups[index].Name) {
-		// A rule link starts its own reference path. Esc returns to the
-		// directory in this mode, even if a different child was open before.
+	if group := m.Snapshot.Groups[index]; fromRule && (!group.Listed() || !m.GroupInMode(group.Name)) {
+		// A rule link to a group outside the directory starts its own reference
+		// path. Esc returns to the directory in this mode, even if a different
+		// child was open before.
 		directory := m.Location()
 		if len(m.Model.History) > 0 {
 			directory = m.Model.History[0]

@@ -233,7 +233,7 @@ func (m *Frame) Groups(query string) []int {
 	}
 	var out []int
 	for i, g := range m.Snapshot.Groups {
-		if m.GroupInMode(g.Name) && m.groupMatches(query, g) {
+		if g.Listed() && m.GroupInMode(g.Name) && m.groupMatches(query, g) {
 			out = append(out, i)
 		}
 	}

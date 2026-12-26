@@ -14,6 +14,7 @@ import (
 	"github.com/nelvko/lazyclash/internal/mihomo/controller"
 	"github.com/nelvko/lazyclash/internal/service"
 	"github.com/nelvko/lazyclash/internal/store"
+	"github.com/nelvko/lazyclash/internal/testutil"
 )
 
 const delayProxyFixture = `{"proxies":{
@@ -343,5 +344,35 @@ func TestSnapshotIncludesLiveProviderMembers(t *testing.T) {
 	if err != nil || snapshot.APIError != "" || len(snapshot.Groups) != 2 || len(snapshot.ProxyMembers) != 0 ||
 		snapshot.ProxyMembersDiagnostic == nil || NewProxyDelayDirectory(snapshot).Complete() {
 		t.Fatalf("bad provider response disabled the group directory: %+v, err=%v", snapshot, err)
+	}
+}
+
+func TestSnapshotListsGroupsInConfigurationOrder(t *testing.T) {
+	a, svc := installedApp(t)
+	source := fixtureFile(t, "order.yaml", []byte("proxy-groups:\n  - {name: Zulu, type: select, proxies: [Mike]}\n  - {name: Mike, type: select, hidden: true, proxies: [DIRECT]}\n  - {name: Alpha, type: select, proxies: [DIRECT]}\nrules: ['MATCH,Zulu']\n"))
+	testutil.NoError(t, createTestProfile(t.Context(), a, ProfileDraft{Name: "order", Address: source}))
+	testutil.NoError(t, a.Apply(t.Context(), "order"))
+	svc.active = true
+	a.HTTP = &http.Client{Transport: fixtureTransport(func(r *http.Request) (*http.Response, error) {
+		switch r.URL.Path {
+		case "/proxies":
+			return proxyTestResponse(r, `{"proxies":{"Alpha":{"type":"Selector","all":["DIRECT"],"now":"DIRECT"},"GLOBAL":{"type":"Selector","all":["DIRECT"],"now":"DIRECT"},
+				"Mike":{"type":"Selector","all":["DIRECT"],"now":"DIRECT","hidden":true},"Zulu":{"type":"Selector","all":["Mike"],"now":"Mike"},"DIRECT":{"type":"Direct"}}}`), nil
+		case "/configs":
+			return proxyTestResponse(r, `{"mode":"rule","tun":{"enable":false}}`), nil
+		case "/providers/proxies":
+			return proxyTestResponse(r, `{"providers":{}}`), nil
+		default:
+			return proxyTestResponse(r, `{"version":"v1.19.35-rain.2"}`), nil
+		}
+	})}
+	snapshot, err := a.Snapshot(t.Context())
+	testutil.NoError(t, err)
+	var names []string
+	for _, group := range snapshot.Groups {
+		names = append(names, group.Name)
+	}
+	if strings.Join(names, ",") != "Zulu,Mike,Alpha,GLOBAL" || !snapshot.Groups[1].Hidden {
+		t.Fatalf("groups=%+v error=%q", snapshot.Groups, snapshot.APIError)
 	}
 }

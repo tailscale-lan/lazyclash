@@ -126,6 +126,7 @@ func (a *App) Snapshot(ctx context.Context) (Snapshot, error) {
 			switch {
 			case read != nil:
 				read.apply(a, &out)
+				controller.OrderGroups(out.Groups, m.groupNames)
 				observed = read.config
 				if read.deferPortDisable && observed.MixedPort != nil && *observed.MixedPort == 0 {
 					// Unknown to endpoint publication only. Zero would revoke

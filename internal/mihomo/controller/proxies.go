@@ -22,6 +22,7 @@ type Proxy struct {
 	Type          string                     `json:"type"`
 	Now           string                     `json:"now"`
 	All           []string                   `json:"all"`
+	Hidden        bool                       `json:"hidden"`
 	UDP           bool                       `json:"udp"`
 	History       []ProxyHistory             `json:"history"`
 	DelayByURL    map[string]ProxyURLHistory `json:"-"`
@@ -105,12 +106,35 @@ func ProxyGroups(proxies map[string]Proxy) []Group {
 	groups := make([]Group, 0)
 	for name, p := range proxies {
 		if p.IsGroup() {
-			groups = append(groups, Group{Name: name, Type: p.Type, Now: p.Now, All: p.All})
+			groups = append(groups, Group{Name: name, Type: p.Type, Now: p.Now, All: p.All, Hidden: p.Hidden})
 		}
 	}
 	sort.Slice(groups, func(i, j int) bool { return groups[i].Name < groups[j].Name })
 	return groups
 }
+
+// OrderGroups sorts groups by their position in the configuration. The
+// controller returns an unordered map. Groups missing from names, such as the
+// implicit GLOBAL, keep their relative order at the end.
+func OrderGroups(groups []Group, names []string) {
+	position := make(map[string]int, len(names))
+	for i, name := range names {
+		if _, exists := position[name]; !exists {
+			position[name] = i
+		}
+	}
+	rank := func(group Group) int {
+		if i, exists := position[group.Name]; exists {
+			return i
+		}
+		return len(names)
+	}
+	sort.SliceStable(groups, func(i, j int) bool { return rank(groups[i]) < rank(groups[j]) })
+}
+
+// Listed reports whether a group belongs in directories and pickers. GLOBAL is
+// the only group in global mode, so it always stays available there.
+func (g Group) Listed() bool { return !g.Hidden || g.Name == "GLOBAL" }
 
 const DefaultProxyDelayURL = "https://www.gstatic.com/generate_204"
 const ProxyDelayTimeout = 5 * time.Second
