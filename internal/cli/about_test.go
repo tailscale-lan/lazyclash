@@ -23,7 +23,7 @@ func TestAboutPlainOutputAndAliasAreReadOnly(t *testing.T) {
 			}
 		}
 		out, stderr, err := localizedInstanceCLI(t, home, name, "--lang", "zh-Hans")
-		if err != nil || stderr != "" || out != "lazyclash "+version.Display()+"\n在终端里轻松管理 Mihomo\nhttps://github.com/lazyclash/lazyclash\n" {
+		if err != nil || stderr != "" || out != "lazyclash "+version.Display()+"\n在终端里轻松管理 Mihomo\nhttps://github.com/tailscale-lan/lazyclash\n" {
 			t.Fatalf("%s: stdout=%q stderr=%q err=%v", name, out, stderr, err)
 		}
 		if output, _, err := localizedInstanceCLI(t, home, name, "extra"); ExitCode(err) != 2 || output != "" {

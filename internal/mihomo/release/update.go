@@ -5,6 +5,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -13,20 +14,17 @@ import (
 	"github.com/nelvko/lazyclash/internal/mihomo"
 )
 
-const stableVersionURL = "https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt"
-const alphaVersionURL = "https://github.com/MetaCubeX/mihomo/releases/download/Prerelease-Alpha/version.txt"
+// Rain Core publishes no version.txt. Its checksum list names every asset of
+// the latest stable release, so one small text file identifies the version.
+const stableVersionURL = "https://github.com/Hoxiee/rain-core/releases/latest/download/checksums.txt"
 
-// LatestVersion reads official version.txt through the selected download method.
-// It downloads no core assets and keeps no persistent cache.
+var checksumVersion = regexp.MustCompile(`(?m)^[0-9a-f]{64}  (?:\./)?mihomo-linux-[a-z0-9-]+?-(v[0-9]+\.[0-9][0-9A-Za-z.+-]*)\.gz\r?$`)
+
+// LatestVersion reads the release checksum list through the selected download
+// method. It downloads no core assets and keeps no persistent cache.
 func (r Resolver) LatestVersion(ctx context.Context, channel mihomo.Channel, cfg download.Config) (string, error) {
-	var endpoint string
-	switch channel {
-	case mihomo.ChannelStable:
-		endpoint = stableVersionURL
-	case mihomo.ChannelAlpha:
-		endpoint = alphaVersionURL
-	default:
-		return "", diag.New("diagnostic.update.channel", "choose the stable or alpha Mihomo channel")
+	if channel != mihomo.ChannelStable {
+		return "", diag.New("diagnostic.update.channel", "Rain Core only publishes a stable channel")
 	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
@@ -37,7 +35,7 @@ func (r Resolver) LatestVersion(ctx context.Context, channel mihomo.Channel, cfg
 	if r.HTTP == nil {
 		defer client.CloseIdleConnections()
 	}
-	endpoint, err = cfg.URL(endpoint)
+	endpoint, err := cfg.URL(stableVersionURL)
 	if err != nil {
 		return "", err
 	}
@@ -45,37 +43,40 @@ func (r Resolver) LatestVersion(ctx context.Context, channel mihomo.Channel, cfg
 	req.Header.Set("Accept", "text/plain, application/octet-stream")
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", download.Failure(ctx, "official version query", err)
+		return "", download.Failure(ctx, "Rain Core version query", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", download.HTTPError("official version query", resp.StatusCode)
+		return "", download.HTTPError("Rain Core version query", resp.StatusCode)
 	}
 	media, _, _ := mime.ParseMediaType(resp.Header.Get("Content-Type"))
 	if media == "text/html" || media == "application/xhtml+xml" || media == "application/json" || strings.HasSuffix(media, "+json") {
-		return "", diag.New("diagnostic.update.contentType", "official version query returned HTML or JSON instead of a version")
+		return "", diag.New("diagnostic.update.contentType", "Rain Core version query returned HTML or JSON instead of a checksum list")
 	}
-	// One short token plus the trailing newline is expected. Bound even invalid
-	// responses before reading them into memory, without retaining error bodies.
-	const responseLimit = 256
+	// Bound even invalid responses before reading them into memory, without
+	// retaining error bodies.
+	const responseLimit = 64 << 10
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, responseLimit+1))
 	if err != nil {
-		return "", download.Failure(ctx, "official version response", err)
+		return "", download.Failure(ctx, "Rain Core version response", err)
 	}
 	if err := ctx.Err(); err != nil {
-		return "", download.Failure(ctx, "official version response", err)
+		return "", download.Failure(ctx, "Rain Core version response", err)
 	}
 	if len(raw) > responseLimit {
-		return "", diag.New("diagnostic.update.responseLimit", "official version response exceeds 256 bytes")
+		return "", diag.New("diagnostic.update.responseLimit", "Rain Core version response exceeds 64 KiB")
 	}
-	// Only HTTP text whitespace around the token is permitted, never internal
-	// whitespace, terminal controls, a BOM, HTML, or URL/path punctuation.
-	version := strings.Trim(string(raw), " \t\r\n")
-	if !mihomo.ValidVersionToken(version) {
-		return "", diag.New("diagnostic.update.invalidVersion", "official version query returned an invalid Mihomo version")
+	version := ""
+	for _, match := range checksumVersion.FindAllSubmatch(raw, -1) {
+		found := string(match[1])
+		if version != "" && found != version {
+			version = ""
+			break
+		}
+		version = found
 	}
-	if channel == mihomo.ChannelStable && mihomo.ChannelForVersion(version) == mihomo.ChannelAlpha || channel == mihomo.ChannelAlpha && mihomo.ChannelForVersion(version) == mihomo.ChannelStable {
-		return "", diag.New("diagnostic.update.channelMismatch", "official version response does not match the requested channel")
+	if !stableTag.MatchString(version) {
+		return "", diag.New("diagnostic.update.invalidVersion", "latest release response does not identify one stable Rain Core version")
 	}
 	return version, nil
 }

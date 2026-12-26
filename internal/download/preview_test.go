@@ -6,12 +6,11 @@ import (
 )
 
 func TestPreviewKeepsActualGitHubVersionAndFileAddresses(t *testing.T) {
-	version := "v1.19.33"
+	version := "v1.19.35-rain.2"
 	asset := "mihomo-linux-arm64-" + version + ".gz"
 	for _, original := range []string{
-		"https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt",
-		"https://github.com/MetaCubeX/mihomo/releases/download/Prerelease-Alpha/version.txt",
-		"https://github.com/MetaCubeX/mihomo/releases/download/" + version + "/" + asset,
+		"https://github.com/Hoxiee/rain-core/releases/latest/download/checksums.txt",
+		"https://github.com/Hoxiee/rain-core/releases/download/" + version + "/" + asset,
 	} {
 		for _, cfg := range []Config{{}, {Method: MethodEnvironment}, {Method: MethodAccelerated, Prefix: "https://accelerator.example.invalid/proxy///"}} {
 			want := original
@@ -31,9 +30,9 @@ func TestPreviewKeepsActualGitHubVersionAndFileAddresses(t *testing.T) {
 }
 
 func TestFilePreviewMasksPrivatePathsCredentialsAndQueries(t *testing.T) {
-	version := "v1.19.33"
+	version := "v1.19.35-rain.2"
 	asset := "mihomo-linux-arm64-" + version + ".gz"
-	original := "https://github.com/MetaCubeX/mihomo/releases/download/" + version + "/" + asset
+	original := "https://github.com/Hoxiee/rain-core/releases/download/" + version + "/" + asset
 	for _, tc := range []struct {
 		cfg            Config
 		original, want string

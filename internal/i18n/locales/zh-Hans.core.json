@@ -74,7 +74,7 @@
   "core_update.current": "当前已是最新版本。",
   "core_update.available": "有新的正式版可升级。",
   "core_update.ahead": "本地版本高于远程版本，将保留本地版本。",
-  "core_update.incomparable": "无法确定版本先后。Alpha 哈希只能标识提交，不能据此判断新旧；当前升级流程支持正式版。",
+  "core_update.incomparable": "无法确定版本先后。升级流程只支持 Rain Core 正式版，可用「更换版本」替换当前内核。",
   "core_update.not_installed": "尚未安装 Mihomo，请先使用安装流程。",
   "core_update.unavailable": "无法读取已安装内核的版本，请先处理诊断信息。",
   "core_update.stable": "正式版",

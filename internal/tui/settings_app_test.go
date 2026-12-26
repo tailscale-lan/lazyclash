@@ -69,7 +69,7 @@ func TestAdvancedSettingsOpensCombinedClientPreferences(t *testing.T) {
 			m.page, m.focus, m.width, m.height = "settings", settings.AdvancedID, 80, 24
 			m.layout()
 			m, _ = update(m, special(tea.KeyEnter))
-			if m.menu.IsOpen() || m.form != clientPreferenceForm || m.clientSetting.id != settings.AdvancedID || len(m.clientSetting.keys) != 4 ||
+			if m.menu.IsOpen() || m.form != clientPreferenceForm || m.clientSetting.id != settings.AdvancedID || len(m.clientSetting.keys) != 5 ||
 				m.inputFocus != string(prefs.SubscriptionUserAgent) {
 				t.Fatalf("unexpected advanced form: form=%q id=%q fields=%v focus=%q", m.form, m.clientSetting.id, m.clientSetting.keys, m.inputFocus)
 			}
@@ -85,7 +85,7 @@ func TestAdvancedSettingsOpensCombinedClientPreferences(t *testing.T) {
 			if field := findTarget(t, m, string(prefs.SubscriptionUserAgent)); field.H != 1 {
 				t.Fatalf("narrow advanced fields should collapse to one row: %+v", field)
 			}
-			for _, key := range []prefs.ClientSetting{prefs.SubscriptionUserAgent, prefs.SubscriptionTimeout, prefs.ManualDelayEndpoint} {
+			for _, key := range []prefs.ClientSetting{prefs.SubscriptionUserAgent, prefs.SubscriptionTimeout, prefs.SubscriptionHWID, prefs.ManualDelayEndpoint} {
 				m, _ = update(m, special(tea.KeyEnter))
 				if m.inputFocus != string(m.clientPreferenceNextField(string(key))) {
 					t.Fatalf("Enter did not advance after %s: focus=%q", key, m.inputFocus)
@@ -153,27 +153,27 @@ func TestAppSettingsSelectSaveResetAndCancel(t *testing.T) {
 			}
 			testTimeout := settings.DelayID
 			openAdvanced(testTimeout)
-			if m.form != clientPreferenceForm || m.clientSetting.inputs[3].Placeholder != "5" || m.clientSetting.inputs[3].Value() != "" {
+			if m.form != clientPreferenceForm || m.clientSetting.inputs[4].Placeholder != "5" || m.clientSetting.inputs[4].Value() != "" {
 				t.Fatal("unexpected manual timeout default")
 			}
-			m.clientSetting.inputs[3].SetValue("61")
+			m.clientSetting.inputs[4].SetValue("61")
 			if m.saveClientSetting(); m.busy || m.failure == "" {
 				t.Fatal("invalid manual timeout accepted")
 			}
-			m.clientSetting.inputs[3].SetValue("12")
+			m.clientSetting.inputs[4].SetValue("12")
 			m, _ = update(m, m.saveClientSetting()())
 			if m.focus != settings.AdvancedID || m.snapshot.ClientSettings.DelayTimeoutSeconds() != 12 || m.snapshot.ClientSettings.TimeoutSeconds() != 45 {
 				t.Fatal("manual timeout affected subscription settings")
 			}
 			openAdvanced(testTimeout)
-			m.clientSetting.inputs[3].SetValue("")
+			m.clientSetting.inputs[4].SetValue("")
 			m, _ = update(m, m.saveClientSetting()())
 			if m.snapshot.ClientSettings.DelayTimeoutSeconds() != 5 {
 				t.Fatal("failed to restore default timeout")
 			}
 			delay := settings.DelayID
 			openAdvanced(delay)
-			m.clientSetting.inputs[2].SetValue("https://example.invalid/test")
+			m.clientSetting.inputs[3].SetValue("https://example.invalid/test")
 			m, _ = update(m, special(tea.KeyEscape))
 			if m.form != "" || m.focus != settings.AdvancedID || m.snapshot.ClientSettings.DelayURL() != controller.DefaultProxyDelayURL {
 				t.Fatal("Cancel lost the opener or wrote the draft")

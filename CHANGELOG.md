@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.3.0
+
+- 基于上游 lazyclash v0.2.0 的首个分支版，更新检查和安装改用 tailscale-lan/lazyclash。
+- 内核改用 Hoxiee/rain-core，已安装的官方 Mihomo 可直接升级。
+- 下载订阅时发送设备标识（HWID），可在「高级设置」中自定义或填 `off` 关闭。
+- 代理组按配置文件中的顺序显示，`hidden: true` 的组不显示。
+
+- First fork release, based on upstream v0.2.0. Updates and installs use tailscale-lan/lazyclash.
+- The core is now Hoxiee/rain-core. Official Mihomo installs can upgrade in place.
+- Subscription downloads send a device ID (HWID). Customize it or enter `off` in Advanced Settings.
+- Proxy groups follow configuration order, and `hidden: true` groups are not listed.
+
 ## v0.2.0
 
 - 简化首次安装，支持断点续传和重复安装检测。首次安装 Mihomo 可沿用安装脚本选定的镜像。

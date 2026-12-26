@@ -68,7 +68,7 @@ type Model struct {
 func New() Model {
 	return Model{
 		Step: Manage, Focus: "continue",
-		Version: widget.NewTextInput("v1.19.34"),
+		Version: widget.NewTextInput("v1.19.35-rain.2"),
 		Local:   widget.NewTextInput("/absolute/path/to/mihomo"),
 	}
 }

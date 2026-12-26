@@ -34,7 +34,7 @@ func TestAboutClientUpdateManualNewer(t *testing.T) {
 		expected := selfupdate.Result{
 			Status: selfupdate.Newer, Latest: "v1.1.0",
 			Notes: strings.Repeat("新功能说明，按官方发布页为准。\n", 8),
-			URL:   "https://github.com/lazyclash/lazyclash/releases/tag/v1.1.0",
+			URL:   "https://github.com/tailscale-lan/lazyclash/releases/tag/v1.1.0",
 		}
 		m.clientUpdate.check = func(ctx context.Context, current string, cfg download.Config) selfupdate.Result {
 			if cfg != route {
@@ -179,7 +179,7 @@ func TestAboutClientUpdatePointerDoesNotActivateVersion(t *testing.T) {
 		t.Fatal("passive area performed an action")
 	}
 	m.clientUpdate.check = func(context.Context, string, download.Config) selfupdate.Result {
-		return selfupdate.Result{Status: selfupdate.Newer, Latest: "v9.1.0", URL: "https://github.com/lazyclash/lazyclash/releases/tag/v9.1.0"}
+		return selfupdate.Result{Status: selfupdate.Newer, Latest: "v9.1.0", URL: "https://github.com/tailscale-lan/lazyclash/releases/tag/v9.1.0"}
 	}
 	m, cmd := click(m, trigger)
 	if cmd == nil || m.clientUpdate.request == nil {
@@ -209,7 +209,7 @@ func TestAboutClientUpdateInsideDrawer(t *testing.T) {
 	m.openDrawer()
 	m.layout()
 	m.clientUpdate.check = func(context.Context, string, download.Config) selfupdate.Result {
-		return selfupdate.Result{Status: selfupdate.Newer, Latest: "v9.2.0", URL: "https://github.com/lazyclash/lazyclash/releases/tag/v9.2.0"}
+		return selfupdate.Result{Status: selfupdate.Newer, Latest: "v9.2.0", URL: "https://github.com/tailscale-lan/lazyclash/releases/tag/v9.2.0"}
 	}
 	m, _ = update(m, key("a"), shiftTab())
 	m, cmd := update(m, special(tea.KeyEnter))
@@ -234,7 +234,7 @@ func TestClientUpgradeConfirmationAndCancel(t *testing.T) {
 	for _, cancel := range []bool{false, true} {
 		m := clientUpdateTestModel(t, 80, 24)
 		m.openAbout()
-		r := selfupdate.Result{Status: selfupdate.Newer, CanInstall: true, Source: selfupdate.User, Latest: "v1.1.0", URL: "https://github.com/lazyclash/lazyclash/releases/tag/v1.1.0"}
+		r := selfupdate.Result{Status: selfupdate.Newer, CanInstall: true, Source: selfupdate.User, Latest: "v1.1.0", URL: "https://github.com/tailscale-lan/lazyclash/releases/tag/v1.1.0"}
 		m.clientUpdate.check = func(context.Context, string, download.Config) selfupdate.Result { return r }
 		m.clientUpdate.install = func(ctx context.Context, review selfupdate.Result, cfg download.Config, report func(download.Progress)) error {
 			if review != r || cancel != (ctx.Err() != nil) {

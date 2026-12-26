@@ -1290,7 +1290,7 @@ def exercise(preview, binary, output, language, profile, args):
         client_version = row[len(words["about.title"]):-2].strip()
         assert client_version, row
         terminal.click_text(words["about.title"])
-        terminal.wait("github.com/lazyclash/lazyclash")
+        terminal.wait("github.com/tailscale-lan/lazyclash")
         terminal.wait("lazyclash " + client_version)
         terminal.wait(words["about.update"])
         assert words["client_update.checking"] not in terminal.screen.text()

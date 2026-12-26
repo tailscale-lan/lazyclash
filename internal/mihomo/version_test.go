@@ -28,6 +28,13 @@ func TestCompareVersions(t *testing.T) {
 		{"leading-zero", "v01.2.3", "v1.2.4", ChannelStable, UpdateIncomparable},
 		{"prerelease-leading-zero", "v1.2.3-01", "v1.2.3", ChannelStable, UpdateIncomparable},
 		{"invalid-build", "v1.2.3+a+b", "v1.2.3", ChannelStable, UpdateIncomparable},
+		{"rain-current", "v1.19.35-rain.2", "v1.19.35-rain.2", ChannelStable, UpdateCurrent},
+		{"rain-revision", "v1.19.35-rain.2", "v1.19.35-rain.10", ChannelStable, UpdateAvailable},
+		{"rain-new-base", "v1.19.34-rain.5", "v1.19.35-rain.1", ChannelStable, UpdateAvailable},
+		{"rain-ahead", "v1.19.35-rain.1", "v1.19.34-rain.5", ChannelStable, UpdateAhead},
+		{"official-same-base", "v1.19.35", "v1.19.35-rain.2", ChannelStable, UpdateAvailable},
+		{"official-older-base", "v1.19.33", "v1.19.35-rain.2", ChannelStable, UpdateAvailable},
+		{"official-newer-base", "v1.19.36", "v1.19.35-rain.2", ChannelStable, UpdateAhead},
 		{"absent", "", "v1.19.33", ChannelStable, UpdateNotInstalled},
 		{"invalid-remote", "v1.2.3", "<html>500</html>", ChannelStable, UpdateIncomparable},
 	} {

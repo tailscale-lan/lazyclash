@@ -37,8 +37,8 @@ type CoreUpgradeResult struct {
 // Network queries happen after releasing the read lock so Stop stays responsive.
 func (a *App) CheckUpdate(ctx context.Context, channel mihomo.Channel, cfg download.Config) (CoreUpdateCheck, error) {
 	var check CoreUpdateCheck
-	if channel != "" && channel != mihomo.ChannelStable && channel != mihomo.ChannelAlpha {
-		return check, diag.New("diagnostic.upgrade.channel", "update channel must be stable, alpha or automatic")
+	if channel != "" && channel != mihomo.ChannelStable {
+		return check, diag.New("diagnostic.upgrade.channel", "update channel must be stable or automatic")
 	}
 	if err := cfg.Validate(); err != nil {
 		return check, err
@@ -55,7 +55,8 @@ func (a *App) CheckUpdate(ctx context.Context, channel mihomo.Channel, cfg downl
 	installedChannel := mihomo.ChannelForVersion(check.InstalledVersion)
 	if channel == "" {
 		channel = installedChannel
-		if check.Status == mihomo.UpdateNotInstalled || check.Status == mihomo.UpdateUnavailable {
+		// Rain Core has no alpha channel. Show its stable release to official alpha builds.
+		if channel == mihomo.ChannelAlpha || check.Status == mihomo.UpdateNotInstalled || check.Status == mihomo.UpdateUnavailable {
 			channel = mihomo.ChannelStable
 		}
 	}

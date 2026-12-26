@@ -45,7 +45,7 @@ class DistributionTests(unittest.TestCase):
 
     @staticmethod
     def cask(version):
-        owner = "nelvko" if version == "0.1.0" else "lazyclash"
+        owner = "nelvko" if version == "0.1.0" else "tailscale-lan"
         project = f"https://github.com/{owner}/lazyclash"
         lines = [f'  homepage "{project}"', "  depends_on :linux"]
         if version != "0.1.0":
@@ -64,8 +64,8 @@ class DistributionTests(unittest.TestCase):
         check("v0.2.0", self.base, self.current, self.candidate)
         generated = self.candidate.read_text()
         for invalid in (generated + "\nextra", generated.replace("github.com", "example.org"),
-                        generated.replace("github.com/lazyclash/", "github.com/nelvko/", 1),
-                        generated.replace("lazyclash/lazyclash/releases", "nelvko/lazyclash/releases"),
+                        generated.replace("github.com/tailscale-lan/", "github.com/nelvko/", 1),
+                        generated.replace("tailscale-lan/lazyclash/releases", "nelvko/lazyclash/releases"),
                         generated.replace("--check-homebrew", "--install"),
                         generated.replace("amd64", "arm64"), generated.replace("0.2.0", "0.3.0"),
                         generated.replace('sha256 "', 'sha256 "0')):
@@ -77,7 +77,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_cask_recheck_after_transfer_is_idempotent(self):
         check("v0.2.0", self.base, self.candidate, self.candidate)
-        stale = self.candidate.read_text().replace("github.com/lazyclash/", "github.com/nelvko/")
+        stale = self.candidate.read_text().replace("github.com/tailscale-lan/", "github.com/nelvko/")
         self.current.write_text(stale)
         with self.assertRaises(ValueError):
             check("v0.2.0", self.base, self.current, self.candidate)
@@ -100,7 +100,7 @@ class DistributionTests(unittest.TestCase):
             with tarfile.open(self.base / f"nelvko-lazyclash-linux-{cpu}-0.2.0.tgz") as tar:
                 manifest = json.load(tar.extractfile("package/package.json"))
                 self.assertEqual(manifest["name"], name)
-                self.assertEqual(manifest["repository"]["url"], "git+https://github.com/lazyclash/lazyclash.git")
+                self.assertEqual(manifest["repository"]["url"], "git+https://github.com/tailscale-lan/lazyclash.git")
                 self.assertEqual(manifest["version"], "0.2.0")
                 self.assertEqual(manifest["os"], ["linux"])
                 self.assertEqual(manifest["cpu"], [cpu])
@@ -111,7 +111,7 @@ class DistributionTests(unittest.TestCase):
         with tarfile.open(self.base / "lazyclash-0.2.0.tgz") as tar:
             manifest = json.load(tar.extractfile("package/package.json"))
             self.assertEqual(manifest["optionalDependencies"], dependencies)
-            self.assertEqual(manifest["repository"]["url"], "git+https://github.com/lazyclash/lazyclash.git")
+            self.assertEqual(manifest["repository"]["url"], "git+https://github.com/tailscale-lan/lazyclash.git")
             self.assertEqual(manifest["bin"], {"lazyclash": "bin/lazyclash"})
             self.assertEqual(manifest["scripts"], {"preinstall": "sh ./install.sh --check-npm"})
             self.assertEqual(tar.extractfile("package/install.sh").read(), Path(__file__).with_name("install.sh").read_bytes())

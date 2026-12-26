@@ -17,7 +17,7 @@ func newUpgradeCommand(backend func() *app.App) *cobra.Command {
 	overrides := addDownloadFlags(cmd)
 	flags := cmd.Flags()
 	flags.SortFlags = false
-	flags.StringVar(&channel, "channel", "auto", "Release channel: auto, stable or alpha")
+	flags.StringVar(&channel, "channel", "auto", "Release channel: auto or stable")
 	flags.BoolVar(&checkOnly, "check", false, "Only check the installed and available versions")
 	flags.BoolVar(&yes, "yes", false, "Confirm upgrading and restarting an active service")
 	cmd.Args = func(cmd *cobra.Command, args []string) error {
@@ -38,10 +38,8 @@ func newUpgradeCommand(backend func() *app.App) *cobra.Command {
 		case "auto":
 		case "stable":
 			selected = mihomo.ChannelStable
-		case "alpha":
-			selected = mihomo.ChannelAlpha
 		default:
-			return usageError{diag.New("diagnostic.cli.updateChannel", "channel must be auto, stable or alpha")}
+			return usageError{diag.New("diagnostic.cli.updateChannel", "channel must be auto or stable")}
 		}
 		a := backend()
 		prefs, err := a.ReadPreferences(cmd.Context())

@@ -686,7 +686,7 @@ main() {
     work=$(mktemp -d "$HOME/.lazyclash-install.XXXXXXXX")
     trap cleanup EXIT
     trap 'exit 1' HUP INT TERM
-    releases=https://github.com/lazyclash/lazyclash/releases
+    releases=https://github.com/tailscale-lan/lazyclash/releases
     if [ "$#" -eq 0 ]; then
         download "$releases/latest/download/version.txt" "$work/version.txt" version
         version=$(cat "$work/version.txt")

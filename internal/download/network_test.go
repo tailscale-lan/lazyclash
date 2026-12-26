@@ -20,9 +20,9 @@ import (
 
 func TestDownloadMethodsRouteEveryURLConsistently(t *testing.T) {
 	for _, original := range []string{
-		"https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt",
-		"https://api.github.com/repos/MetaCubeX/mihomo/releases/tags/v1.2.3",
-		"https://github.com/MetaCubeX/mihomo/releases/download/v1.2.3/mihomo.gz",
+		"https://github.com/Hoxiee/rain-core/releases/latest/download/checksums.txt",
+		"https://api.github.com/repos/Hoxiee/rain-core/releases/tags/v1.2.3",
+		"https://github.com/Hoxiee/rain-core/releases/download/v1.2.3/mihomo.gz",
 	} {
 		for _, cfg := range []Config{{}, {Method: MethodDirect}, {Method: MethodEnvironment}, {Method: MethodProxy, ProxyURL: "http://proxy.example:1080"}, {Method: MethodAccelerated, Prefix: "  https://prefix.example/cache///  "}} {
 			want := original
@@ -339,7 +339,7 @@ func TestProxyConnectAuthenticationAndOriginAuthenticationRemainDistinct(t *test
 	if err == nil {
 		t.Fatal("CONNECT authentication failure was accepted")
 	}
-	safe := Failure(t.Context(), "official version query", err)
+	safe := Failure(t.Context(), "Rain Core version query", err)
 	var category *Error
 	if !errors.As(safe, &category) || category.Kind != "proxy authentication" || category.StatusCode != 407 {
 		t.Fatalf("CONNECT response category lost: %v", safe)
@@ -347,7 +347,7 @@ func TestProxyConnectAuthenticationAndOriginAuthenticationRemainDistinct(t *test
 	if strings.Contains(safe.Error(), "private-") || strings.Contains(safe.Error(), proxy.URL) {
 		t.Fatal("proxy error leaked source material", safe)
 	}
-	origin := HTTPError("official version query", http.StatusUnauthorized)
+	origin := HTTPError("Rain Core version query", http.StatusUnauthorized)
 	if !errors.As(origin, &category) || category.Kind != "HTTP response" || category.StatusCode != 401 {
 		t.Fatalf("origin 401 was confused with proxy authentication: %v", origin)
 	}

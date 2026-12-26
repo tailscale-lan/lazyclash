@@ -26,7 +26,7 @@ func transfer(ctx context.Context, dest string, source string, expectedSize int6
 }
 
 func TestDownloadChecksBeforePublishAndKeepsExistingFiles(t *testing.T) {
-	release, archive := releaseFixture(t, "v1.2.3")
+	release, archive := releaseFixture(t, "v1.2.3-rain.1")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/gzip")
 		_, _ = w.Write(archive)
@@ -80,7 +80,7 @@ func TestDownloadChecksBeforePublishAndKeepsExistingFiles(t *testing.T) {
 }
 
 func TestDownloadRejectsInvalidBytesAndWrongExecutablesWithoutPublishing(t *testing.T) {
-	_, archive := releaseFixture(t, "v1.2.3")
+	_, archive := releaseFixture(t, "v1.2.3-rain.1")
 	_, wrongVersion := releaseFixture(t, "v9.9.9")
 	corrupt := bytes.Clone(archive)
 	corrupt[len(corrupt)-8] ^= 1
@@ -119,7 +119,7 @@ func TestDownloadRejectsInvalidBytesAndWrongExecutablesWithoutPublishing(t *test
 			})}
 			dir := t.TempDir()
 			var stages []string
-			err := transfer(t.Context(), filepath.Join(dir, "mihomo"), "https://fixture.invalid/core", test.expectedSize, "v1.2.3", client, func(p download.Progress) { stages = append(stages, p.Stage) })
+			err := transfer(t.Context(), filepath.Join(dir, "mihomo"), "https://fixture.invalid/core", test.expectedSize, "v1.2.3-rain.1", client, func(p download.Progress) { stages = append(stages, p.Stage) })
 			if err == nil || !strings.Contains(err.Error(), test.want) || strings.Contains(err.Error(), "private-") {
 				t.Fatalf("invalid payload accepted or error leaked: %v", err)
 			}
@@ -135,7 +135,7 @@ func TestDownloadRejectsInvalidBytesAndWrongExecutablesWithoutPublishing(t *test
 }
 
 func TestDownloadUnknownTotalReportsActualBytes(t *testing.T) {
-	_, archive := releaseFixture(t, "v1.2.3")
+	_, archive := releaseFixture(t, "v1.2.3-rain.1")
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/gzip")
 		w.(http.Flusher).Flush()
@@ -144,7 +144,7 @@ func TestDownloadUnknownTotalReportsActualBytes(t *testing.T) {
 	defer server.Close()
 	dest := filepath.Join(t.TempDir(), "mihomo")
 	var final download.Progress
-	err := transfer(t.Context(), dest, server.URL, 0, "v1.2.3", server.Client(), func(p download.Progress) { final = p })
+	err := transfer(t.Context(), dest, server.URL, 0, "v1.2.3-rain.1", server.Client(), func(p download.Progress) { final = p })
 	testutil.NoError(t, err)
 	if final.Total != 0 || final.Downloaded != int64(len(archive)) || final.Stage != "done" {
 		t.Fatalf("incorrect unknown-length progress %+v", final)
@@ -167,7 +167,7 @@ func TestDownloadBoundsActualCompressedAndExtractedBytes(t *testing.T) {
 			return resp, nil
 		})}
 		dir := t.TempDir()
-		err := transfer(t.Context(), filepath.Join(dir, "mihomo"), "https://fixture.invalid/core", 0, "v1.2.3", client, nil)
+		err := transfer(t.Context(), filepath.Join(dir, "mihomo"), "https://fixture.invalid/core", 0, "v1.2.3-rain.1", client, nil)
 		if err == nil || !strings.Contains(err.Error(), "exceeds 64 MiB") {
 			t.Fatalf("compressed stream was not bounded: %v", err)
 		}
@@ -184,7 +184,7 @@ func TestDownloadBoundsActualCompressedAndExtractedBytes(t *testing.T) {
 			return fixtureResponse(r, 200, "application/gzip", archive.Bytes()), nil
 		})}
 		dir := t.TempDir()
-		err := transfer(t.Context(), filepath.Join(dir, "mihomo"), "https://fixture.invalid/core", int64(archive.Len()), "v1.2.3", client, nil)
+		err := transfer(t.Context(), filepath.Join(dir, "mihomo"), "https://fixture.invalid/core", int64(archive.Len()), "v1.2.3-rain.1", client, nil)
 		if err == nil || !strings.Contains(err.Error(), "exceeds 128 MiB") {
 			t.Fatalf("extracted stream was not bounded: %v", err)
 		}
@@ -195,13 +195,13 @@ func TestDownloadBoundsActualCompressedAndExtractedBytes(t *testing.T) {
 }
 
 func TestDownloadDoesNotReplaceDestinationCreatedDuringVerification(t *testing.T) {
-	_, archive := releaseFixture(t, "v1.2.3")
+	_, archive := releaseFixture(t, "v1.2.3-rain.1")
 	client := &http.Client{Transport: downloadTransportFunc(func(r *http.Request) (*http.Response, error) {
 		return fixtureResponse(r, 200, "application/gzip", archive), nil
 	})}
 	dir := t.TempDir()
 	dest := filepath.Join(dir, "mihomo")
-	err := transfer(t.Context(), dest, "https://fixture.invalid/core", 0, "v1.2.3", client, func(p download.Progress) {
+	err := transfer(t.Context(), dest, "https://fixture.invalid/core", 0, "v1.2.3-rain.1", client, func(p download.Progress) {
 		if p.Stage == "verify" {
 			testutil.NoError(t, os.WriteFile(dest, []byte("existing"), 0600))
 		}
@@ -238,7 +238,7 @@ type downloadTransportFunc func(*http.Request) (*http.Response, error)
 func (f downloadTransportFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func TestDownloadCancellationBeforeAndDuringTransferRemovesStaging(t *testing.T) {
-	_, archive := releaseFixture(t, "v1.2.3")
+	_, archive := releaseFixture(t, "v1.2.3-rain.1")
 	budget, budgetCancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer budgetCancel()
 	ctx, cancel := context.WithCancel(budget)
@@ -261,7 +261,7 @@ func TestDownloadCancellationBeforeAndDuringTransferRemovesStaging(t *testing.T)
 	dir := t.TempDir()
 	dest := filepath.Join(dir, "mihomo")
 	done := make(chan error, 1)
-	go func() { done <- transfer(ctx, dest, server.URL, 0, "v1.2.3", client, nil) }()
+	go func() { done <- transfer(ctx, dest, server.URL, 0, "v1.2.3-rain.1", client, nil) }()
 	select {
 	case <-started:
 	case <-budget.Done():
@@ -280,7 +280,7 @@ func TestDownloadCancellationBeforeAndDuringTransferRemovesStaging(t *testing.T)
 	case <-budget.Done():
 		t.Fatal("cancelled download did not finish")
 	}
-	if err := transfer(ctx, dest, server.URL, 0, "v1.2.3", client, nil); !errors.Is(err, context.Canceled) {
+	if err := transfer(ctx, dest, server.URL, 0, "v1.2.3-rain.1", client, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("early cancellation lost: %v", err)
 	}
 	files, err = os.ReadDir(dir)

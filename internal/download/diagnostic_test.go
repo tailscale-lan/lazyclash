@@ -14,7 +14,7 @@ import (
 
 func TestNetworkDiagnosticTranslatesPublicFieldsWithoutTransportCredentials(t *testing.T) {
 	transport := &url.Error{Op: "Get", URL: "https://user:private-token@example.invalid/private-path?token=private-token", Err: &net.DNSError{Err: "lookup private-token", Name: "private-token.example.invalid"}}
-	err := Failure(t.Context(), "official version query", transport)
+	err := Failure(t.Context(), "Rain Core version query", transport)
 	var safe *Error
 	if !errors.As(err, &safe) || safe.Kind != "DNS lookup" {
 		t.Fatalf("classification lost: %v", err)
@@ -24,7 +24,7 @@ func TestNetworkDiagnosticTranslatesPublicFieldsWithoutTransportCredentials(t *t
 		t.Fatal("message identity missing")
 	}
 	localized := i18n.New(i18n.Chinese).Error(err)
-	if localized != "官方版本查询失败：DNS 查询" {
+	if localized != "Rain Core 版本查询失败：DNS 查询" {
 		t.Fatal(localized)
 	}
 	if strings.Contains(localized+safe.Diagnostic().Error(), "private-token") {
@@ -33,7 +33,7 @@ func TestNetworkDiagnosticTranslatesPublicFieldsWithoutTransportCredentials(t *t
 	if safe.Unwrap() != nil {
 		t.Fatal("sensitive transport cause retained")
 	}
-	if i18n.New(i18n.English).Error(err) != "official version query failed: DNS lookup" {
+	if i18n.New(i18n.English).Error(err) != "Rain Core version query failed: DNS lookup" {
 		t.Fatal("English diagnostic changed")
 	}
 }
@@ -45,11 +45,11 @@ func TestNetworkDiagnosticPreservesHTTPAndCancellationSemantics(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	err = Failure(ctx, "official version query", errors.New("private-token"))
+	err = Failure(ctx, "Rain Core version query", errors.New("private-token"))
 	if !errors.Is(err, context.Canceled) {
 		t.Fatal("cancellation sentinel lost")
 	}
-	if got := i18n.New(i18n.Chinese).Error(err); got != "官方版本查询失败：操作已取消" {
+	if got := i18n.New(i18n.Chinese).Error(err); got != "Rain Core 版本查询失败：操作已取消" {
 		t.Fatal(got)
 	}
 	var safe *Error

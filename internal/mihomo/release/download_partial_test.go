@@ -37,7 +37,7 @@ func TestReleaseRetryResumesOnlyMatchingBytes(t *testing.T) {
 		{"weak validator", "W/" + tag, 0, "", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			r, body := releaseFixture(t, "v1.2.3")
+			r, body := releaseFixture(t, "v1.2.3-rain.1")
 			prefix := len(body) / 2
 			var calls atomic.Int32
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -120,7 +120,7 @@ func TestReleaseRetryResumesOnlyMatchingBytes(t *testing.T) {
 
 func TestReleasePartialIsScopedAndCancelledDownloadsDiscardIt(t *testing.T) {
 	const tag = `"asset"`
-	r, body := releaseFixture(t, "v1.2.3")
+	r, body := releaseFixture(t, "v1.2.3-rain.1")
 	written := len(body) / 2
 	dir := t.TempDir()
 	cache := filepath.Join(dir, ".partial")

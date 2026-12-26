@@ -74,7 +74,7 @@
   "core_update.current": "The installed version is current.",
   "core_update.available": "A newer stable version is available.",
   "core_update.ahead": "The installed version is newer; upgrading will not downgrade it.",
-  "core_update.incomparable": "Version order cannot be established. Alpha hashes identify commits but do not order them; this upgrade flow supports stable releases.",
+  "core_update.incomparable": "Version order cannot be established. This upgrade flow only supports Rain Core stable releases. Use Change Version to replace this build.",
   "core_update.not_installed": "Mihomo is not installed. Use the installation flow to install it first.",
   "core_update.unavailable": "The installed version could not be read. Resolve the diagnostic before upgrading.",
   "core_update.stable": "Stable",

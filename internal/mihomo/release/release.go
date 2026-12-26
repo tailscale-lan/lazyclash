@@ -18,13 +18,14 @@ import (
 	"github.com/nelvko/lazyclash/internal/mihomo"
 )
 
-const releaseFiles = "https://github.com/MetaCubeX/mihomo/releases/download/"
+// The core is Rain Core, a patched Mihomo build that keeps its asset names, CLI and controller API.
+const releaseFiles = "https://github.com/Hoxiee/rain-core/releases/download/"
 
 // MaxArchiveSize bounds compressed downloads and installation disk estimates.
 const MaxArchiveSize = 64 << 20
 const probeLimit = 4096
 
-var stableTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
+var stableTag = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+-rain\.[0-9]+$`)
 var probeRange = regexp.MustCompile(`^bytes 0-([0-9]+)/([0-9]+|\*)$`)
 
 type Info struct {
@@ -109,7 +110,7 @@ func (r Resolver) Resolve(ctx context.Context, selection string, cfg download.Co
 		version = "v" + version
 	}
 	if !stableTag.MatchString(version) {
-		return Info{}, diag.New("diagnostic.release.versionChoice", "choose latest or a stable Mihomo version such as v1.19.33")
+		return Info{}, diag.New("diagnostic.release.versionChoice", "choose latest or a stable Rain Core version such as v1.19.35-rain.2")
 	}
 	amd64Level := r.AMD64Level
 	if r.Arch == "" && amd64Level == 0 {
@@ -138,7 +139,7 @@ func (r Resolver) Resolve(ctx context.Context, selection string, cfg download.Co
 		release.Size = size
 		return release, nil
 	}
-	return Info{}, diag.New("diagnostic.release.missingArchitecture", "requested Linux architecture asset is missing from the official release")
+	return Info{}, diag.New("diagnostic.release.missingArchitecture", "requested Linux architecture asset is missing from the Rain Core release")
 }
 func validRelease(r Info) error {
 	if !stableTag.MatchString(r.Version) {
@@ -154,7 +155,7 @@ func validRelease(r Info) error {
 		return diag.New("diagnostic.release.platformMismatch", "release asset does not match its Linux platform")
 	}
 	if r.URL != releaseFiles+r.Version+"/"+r.Asset {
-		return diag.New("diagnostic.release.unofficialURL", "release file URL is not the expected official GitHub asset")
+		return diag.New("diagnostic.release.unofficialURL", "release file URL is not the expected Rain Core GitHub asset")
 	}
 	if r.Size < 0 || r.Size > MaxArchiveSize {
 		return diag.New("diagnostic.release.assetSize", "release file size is invalid or exceeds 64 MiB")
@@ -180,7 +181,7 @@ func (r Resolver) TestFile(ctx context.Context, release Info, cfg download.Confi
 		return err
 	}
 	if missing {
-		return diag.New("diagnostic.release.missingArchitecture", "requested Linux architecture asset is missing from the official release")
+		return diag.New("diagnostic.release.missingArchitecture", "requested Linux architecture asset is missing from the Rain Core release")
 	}
 	if release.Size > 0 && size > 0 && size != release.Size {
 		return diag.New("diagnostic.download.assetSize", "release-file size differs from the probed release size")

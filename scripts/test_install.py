@@ -23,7 +23,7 @@ from pty_driver import Screen
 ROOT = Path(__file__).resolve().parents[1]
 ONLINE = ROOT / "scripts/install-online.sh"
 OFFLINE = ROOT / "scripts/install.sh"
-RELEASES = "https://github.com/lazyclash/lazyclash/releases"
+RELEASES = "https://github.com/tailscale-lan/lazyclash/releases"
 VERSION = "v1.2.3"
 
 

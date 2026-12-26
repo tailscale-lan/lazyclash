@@ -89,6 +89,15 @@ func CompareVersions(installed, latest string, channel Channel) UpdateStatus {
 	if !localOK || !remoteOK {
 		return UpdateIncomparable
 	}
+	if remote.rain() && !local.rain() {
+		// An official Mihomo build moves to Rain Core on the same or a newer base.
+		local.pre = nil
+		remote.pre = nil
+		if compareSemanticVersions(local, remote) <= 0 {
+			return UpdateAvailable
+		}
+		return UpdateAhead
+	}
 	switch compareSemanticVersions(local, remote) {
 	case -1:
 		return UpdateAvailable
@@ -103,6 +112,9 @@ type semanticVersion struct {
 	core [3]string
 	pre  []string
 }
+
+// Rain Core tags its builds v<Mihomo version>-rain.<revision>.
+func (v semanticVersion) rain() bool { return len(v.pre) > 0 && v.pre[0] == "rain" }
 
 func parseSemanticVersion(value string) (semanticVersion, bool) {
 	var version semanticVersion

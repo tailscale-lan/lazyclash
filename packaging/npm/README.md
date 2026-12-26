@@ -7,7 +7,7 @@ npm install -g lazyclash
 lazyclash
 ```
 
-npm installs the matching Linux binary from the [GitHub Release](https://github.com/lazyclash/lazyclash/releases) through a version-pinned optional dependency.
+npm installs the matching Linux binary from the [GitHub Release](https://github.com/tailscale-lan/lazyclash/releases) through a version-pinned optional dependency.
 Architecture selection works with installation scripts disabled. If optional dependencies are disabled, run
 `npm install -g lazyclash --include=optional`.
 
