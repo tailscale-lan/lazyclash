@@ -24,6 +24,7 @@ func TestClientSettingsDefaultsAndValidation(t *testing.T) {
 		bad []string
 	}{
 		{SubscriptionUserAgent, []string{"private\r\nX-Test: value", "\x1bbad", strings.Repeat("字", 180)}},
+		{SubscriptionHWID, []string{"short", "private id with spaces", "private_underscore", "private\r\nX: y", strings.Repeat("a", 65)}},
 		{SubscriptionTimeout, []string{"0", "-1", "+1", "1.0", "1s", "２", "301", "1 2", "1\n"}},
 		{ManualDelayTimeout, []string{"0", "-1", "+1", "1.0", "1s", "２", "61", "1 2", "1\n"}},
 		{ManualDelayEndpoint, []string{"example.test", "file:///a", "https:/x", "https://", "https://x:", "https://x:65536",
@@ -36,6 +37,7 @@ func TestClientSettingsDefaultsAndValidation(t *testing.T) {
 		}
 	}
 	valid := map[ClientSetting]string{SubscriptionUserAgent: "Fixture/custom (test)", SubscriptionTimeout: "1",
+		SubscriptionHWID:    "Fixture-device=1",
 		ManualDelayEndpoint: "http://[::1]:8080/probe?status=204", ManualDelayTimeout: "60"}
 	p := defaults
 	for key, value := range valid {
@@ -85,5 +87,14 @@ func TestInvalidClientSettingsAreNotOverwritten(t *testing.T) {
 	raw, err := os.ReadFile(f)
 	if err != nil || string(raw) != string(original) {
 		t.Fatalf("invalid file overwritten: %v", err)
+	}
+}
+
+func TestHWIDPreferenceSelectsAutomaticCustomOrOff(t *testing.T) {
+	for value, want := range map[string]string{"": profile.MachineHWID(), "custom-device-1": "custom-device-1", "off": "", " OFF ": ""} {
+		p, err := (ClientSettings{}).With(SubscriptionHWID, value)
+		if err != nil || p.HWID() != want {
+			t.Errorf("preference %q sends %q, want %q: %v", value, p.HWID(), want, err)
+		}
 	}
 }

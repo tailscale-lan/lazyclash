@@ -57,7 +57,8 @@ func sourceTimeout(err error) bool {
 }
 
 // ReadSource reads a local file or fetches a subscription without using ambient proxy settings.
-func ReadSource(ctx context.Context, source, userAgent string, timeout time.Duration, httpClient *http.Client) (Source, error) {
+// A non-empty hwid is sent as the device identifier, including after redirects.
+func ReadSource(ctx context.Context, source, userAgent, hwid string, timeout time.Duration, httpClient *http.Client) (Source, error) {
 	if IsRemoteSource(source) {
 		req, err := http.NewRequestWithContext(ctx, "GET", source, nil)
 		if err != nil || req.URL.Hostname() == "" {
@@ -67,6 +68,7 @@ func ReadSource(ctx context.Context, source, userAgent string, timeout time.Dura
 			userAgent = DefaultSourceUserAgent()
 		}
 		req.Header.Set("User-Agent", userAgent)
+		setDeviceHeaders(req.Header, hwid)
 		tr := http.DefaultTransport.(*http.Transport).Clone()
 		tr.Proxy = nil
 		defer tr.CloseIdleConnections()
@@ -104,6 +106,13 @@ func ReadSource(ctx context.Context, source, userAgent string, timeout time.Dura
 			return Source{}, safe
 		}
 		defer resp.Body.Close()
+		// A panel over its device limit may still answer 200 with placeholder nodes.
+		if resp.Header.Get("X-HWID-Max-Devices-Reached") == "true" || resp.Header.Get("X-HWID-Limit") == "true" {
+			return Source{}, diag.New("diagnostic.source.hwidLimit", "This subscription has reached its device limit. Remove an old device in the provider's panel, or set a registered HWID.")
+		}
+		if resp.StatusCode != 200 && resp.Header.Get("X-HWID-Not-Supported") == "true" {
+			return Source{}, diag.New("diagnostic.source.hwidRequired", "This subscription requires a device ID. Set HWID in Settings > General > Advanced Settings.")
+		}
 		if resp.StatusCode != 200 {
 			return Source{}, diag.New("diagnostic.source.http", "subscription download failed (HTTP %d)", resp.StatusCode)
 		}

@@ -25,6 +25,8 @@ func (m *Model) clientPreferenceFieldSpec(key prefs.ClientSetting) clientPrefere
 		spec.help = m.tr(string(key) + ".hint")
 	case prefs.SubscriptionTimeout:
 		spec.rule = m.tr("settings.app.timeoutRange", prefs.MaxSubscriptionSeconds, prefs.DefaultSubscriptionSeconds)
+	case prefs.SubscriptionHWID:
+		spec.help = m.tr(string(key) + ".hint")
 	case prefs.ManualDelayEndpoint:
 		spec.rule = "HTTP(S)"
 		spec.help = m.tr(string(key) + ".hint")
@@ -73,11 +75,16 @@ func (m *Model) renderPreferenceForm(base string) (string, []layout.Region) {
 
 func (m *Model) renderAdvancedPreferenceForm(base string) (string, []layout.Region) {
 	width, available := min(80, m.width), m.modalHeight()
-	if width < 36 || available < 13 {
+	if width < 36 || available < 14 {
 		return m.renderModalNotice(m.resizeDialogMessage())
 	}
 	inner := width - 2*widget.DialogPadding
-	framed := width >= 56 && available >= 20
+	var feedback []string
+	if m.failure != "" {
+		feedback = append([]string{""}, modal.Feedback(m.failure, theme.Error, inner, available)...)
+	}
+	// Two groups with five framed fields, the title, footer and dividers.
+	framed := width >= 56 && available >= 22+len(feedback)
 	specs := make([]clientPreferenceFieldSpec, 0, len(m.clientSetting.keys))
 	labelMin := 1
 	for _, key := range m.clientSetting.keys {
@@ -93,12 +100,13 @@ func (m *Model) renderAdvancedPreferenceForm(base string) (string, []layout.Regi
 
 	var body layout.Block
 	for i, spec := range specs {
-		if i == 0 || i == 2 {
+		groupStart := i == 0 || spec.key == string(prefs.ManualDelayEndpoint)
+		if groupStart {
 			if i > 0 && !framed {
 				body.Blank()
 			}
 			group := settings.SubscriptionsID
-			if i == 2 {
+			if i > 0 {
 				group = settings.DelayID
 			}
 			body.Lines = append(body.Lines, theme.Render(m.tr(group), theme.Accent, modalBackground, false))
@@ -123,7 +131,7 @@ func (m *Model) renderAdvancedPreferenceForm(base string) (string, []layout.Regi
 			input = m.textFormFieldRounded(string(spec.key), &m.clientSetting.inputs[i], inputWidth, m.clientSetting.invalid == string(spec.key))
 		}
 		field := widget.Join(1, label, input)
-		if framed && i%2 == 1 {
+		if framed && !groupStart {
 			previous := specs[i-1]
 			body.Lines[len(body.Lines)-1] = m.advancedPreferenceSeparator(labelWidth, inputWidth, previous.key, m.clientSetting.invalid == previous.key)
 			for j := range field.Targets {
@@ -133,10 +141,7 @@ func (m *Model) renderAdvancedPreferenceForm(base string) (string, []layout.Regi
 		}
 		body.Append(field)
 	}
-	if m.failure != "" {
-		body.Blank()
-		body.Lines = append(body.Lines, modal.Feedback(m.failure, theme.Error, inner, available)...)
-	}
+	body.Lines = append(body.Lines, feedback...)
 
 	footer := m.textFormFooter(inner)
 	bodyY := 3

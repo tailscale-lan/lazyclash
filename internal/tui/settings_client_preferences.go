@@ -1,6 +1,7 @@
 package tui
 
 import (
+	"cmp"
 	"slices"
 	"strconv"
 
@@ -8,6 +9,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 
 	"github.com/nelvko/lazyclash/internal/prefs"
+	"github.com/nelvko/lazyclash/internal/profile"
 	"github.com/nelvko/lazyclash/internal/tui/pages/settings"
 )
 
@@ -49,6 +51,7 @@ func (m *Model) openAdvancedSettings() tea.Cmd {
 	return m.openClientPreferences(settings.AdvancedID, []prefs.ClientSetting{
 		prefs.SubscriptionUserAgent,
 		prefs.SubscriptionTimeout,
+		prefs.SubscriptionHWID,
 		prefs.ManualDelayEndpoint,
 		prefs.ManualDelayTimeout,
 	})
@@ -64,6 +67,9 @@ func (m *Model) openClientPreferences(id string, keys []prefs.ClientSetting) tea
 		input := textinput.New()
 		input.CharLimit = 8192
 		input.Placeholder = clientSettingPlaceholders[key]
+		if key == prefs.SubscriptionHWID {
+			input.Placeholder = cmp.Or(profile.MachineHWID(), m.tr("settings.app.hwid.missing"))
+		}
 		input.SetValue(m.snapshot.ClientSettings.Value(key))
 		d.inputs[i] = input
 	}
