@@ -1,0 +1,42 @@
+# Go binaries and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go test and coverage output
+*.test
+*.out
+*.coverprofile
+coverage.out
+coverage.html
+
+# Python verification caches
+__pycache__/
+*.py[cod]
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Project build and test artifacts
+/bin
+/mihomo
+/.test-artifacts
+/.build-volume
+
+# Local planning and manual tests
+/TODO.md
+/test.sh
+
+# IDE and editor metadata
+/.idea/
+/.vscode/
+*.iml
+
+# Local environment and OS files
+.env
+.env.*
+!.env.example
+.DS_Store

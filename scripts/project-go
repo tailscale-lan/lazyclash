@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Run Go with lazyclash's own build cache and prune it when the last build exits."""
+
+import fcntl
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+from build_storage import configure
+
+
+# Keep the project-specific cache small enough that repeated TUI builds do not
+# turn it into a second copy of the repository.
+CACHE_LIMIT = 2_000_000_000
+TUI_TEST_FLAGS = "-gcflags=github.com/nelvko/lazyclash/internal/tui=-dwarf=false"
+
+
+def main():
+    default_root = Path.home() / ("Library/Caches" if sys.platform == "darwin" else ".cache")
+    cache_root = Path(os.environ.get("XDG_CACHE_HOME") or default_root)
+    if not cache_root.is_absolute():
+        cache_root = default_root
+    project = configure() or cache_root / "lazyclash"
+    if project.is_symlink():
+        sys.exit(f"Refusing to manage a symbolic link as the project cache: {project}")
+    project.mkdir(mode=0o700, parents=True, exist_ok=True)
+    cache = project / "go-build"
+    if cache.is_symlink():
+        sys.exit(f"Refusing to manage a symbolic link as the Go build cache: {cache}")
+    cache.mkdir(mode=0o700, exist_ok=True)
+    env = {**os.environ, "GOCACHE": str(cache)}
+    args = sys.argv[1:]
+    # Avoid writing DWARF into every revision of the large TUI test archive.
+    # Leave explicit compiler flags (e.g. for a debugger) alone.
+    if args[:1] == ["test"] and "-gcflags" not in env.get("GOFLAGS", "") and not any(
+        arg.lstrip("-").split("=", 1)[0] == "gcflags" for arg in args
+    ):
+        args.insert(1, TUI_TEST_FLAGS)
+
+    # The lock stays outside GOCACHE so go clean never replaces its inode.
+    lock_path = project / "go-build.lock"
+    if lock_path.is_symlink():
+        sys.exit(f"Refusing a symbolic link as the Go build lock: {lock_path}")
+    with lock_path.open("ab") as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        # Keep the lease alive if the wrapper exits before the Go process.
+        status = subprocess.run(["go", *args], env=env, pass_fds=(lock.fileno(),)).returncode
+        fcntl.flock(lock, fcntl.LOCK_UN)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return status
+        blocks = subprocess.check_output(["du", "-sk", str(cache)]).split()[0]
+        if int(blocks) * 1024 > CACHE_LIMIT:
+            limit_gb = CACHE_LIMIT / 1_000_000_000
+            print(f"Cleaning lazyclash Go build cache (over {limit_gb:g} GB)", file=sys.stderr)
+            clean = subprocess.run(["go", "clean", "-cache"], env=env, pass_fds=(lock.fileno(),))
+            return status or clean.returncode
+        return status
+
+
+if __name__ == "__main__":
+    result = main()
+    sys.exit(result if result >= 0 else 128 - result)

@@ -1,0 +1,14 @@
+{
+  "name": "lazyclash",
+  "description": "A terminal client for Mihomo on Linux",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tailscale-lan/lazyclash.git"
+  },
+  "homepage": "https://lazyclash.pages.dev/",
+  "os": ["linux"],
+  "cpu": ["x64", "arm64"],
+  "bin": { "lazyclash": "bin/lazyclash" },
+  "files": ["bin/lazyclash"]
+}

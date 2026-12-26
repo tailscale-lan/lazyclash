@@ -1,0 +1,17 @@
+{
+  "diagnostic.settings.nameserver": "请检查第 %d 行的上游 DNS，每行填写一个地址。",
+  "dns.enable": "启用实例覆写",
+  "dns.description": "为本实例的所有订阅启用内核 DNS。\n关闭后恢复原配置，并保留上次保存的选项。",
+  "dns.inherit": "沿用配置",
+  "dns.mode": "增强模式",
+  "dns.ipv6": "解析 IPv6 地址",
+  "dns.upstreams": "上游 DNS",
+  "dns.upstreamRule": "每行一条，留空沿用配置",
+  "dns.tun": "TUN 已开启，内核将始终启用 DNS。",
+  "dns.serverCount": "%d 个地址",
+  "dns.choiceKeys": "←→ 移动 · Enter 选择 · Tab 下一项 · Esc 取消",
+  "keepalive.enable": "启用 TCP Keep Alive",
+  "keepalive.seconds": "秒",
+  "keepalive.description": "输入正整数秒数，留空保留原值",
+  "keepalive.invalid": "请输入有效的正整数秒数，或留空保留原值。"
+}

@@ -1,0 +1,10 @@
+{
+  "yaml_editor.zoom": "Expand",
+  "yaml_editor.unzoom": "Restore",
+  "yaml_editor.paste": "Paste",
+  "yaml_editor.format": "Format",
+  "yaml_editor.paste_unavailable": "The terminal didn’t provide clipboard text. Use your terminal’s Paste command.",
+  "yaml_editor.paste_invalid": "The clipboard contains characters this editor can’t paste.",
+  "yaml_editor.format_invalid": "Fix the YAML syntax before formatting.",
+  "yaml_editor.format_limit": "This YAML is too large to format in the editor."
+}

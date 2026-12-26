@@ -1,0 +1,16 @@
+{
+  "websiteEditor.add": "添加站点",
+  "websiteEditor.edit": "编辑站点",
+  "websiteEditor.address": "网址",
+  "websiteEditor.name": "名称（选填）",
+  "websiteEditor.hostname": "留空使用主机名",
+  "websiteEditor.required": "请输入域名或 HTTP(S) 网址。",
+  "websiteEditor.save": "保存",
+  "websiteEditor.saving": "正在保存…",
+  "websiteEditor.cancel": "取消",
+  "websiteEditor.cancelSave": "Esc 取消保存",
+  "websiteEditor.notSaved": "已取消保存。",
+  "websiteEditor.keys": "Tab 切换 · Enter 确认 · Esc 取消",
+  "websiteEditor.format": "主机名或 HTTP(S)",
+  "websiteEditor.addressHelp": "省略协议时使用 HTTPS。\n网址不能包含账号密码、查询参数或片段。"
+}

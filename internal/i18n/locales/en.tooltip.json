@@ -1,0 +1,20 @@
+{
+  "tooltip.updateProfiles": "Update all",
+  "tooltip.copy": "Copy",
+  "tooltip.profileMenu": "More",
+  "tooltip.latencyHistory": "Latency history (ms)",
+  "tooltip.testLatency": "Test latency",
+  "tooltip.openGroup": "Open proxy group",
+  "tooltip.expand": "Expand",
+  "tooltip.collapse": "Collapse",
+  "tooltip.matchCase": "Match case",
+  "tooltip.wholeWord": "Whole word",
+  "tooltip.regex": "Regular expression",
+  "tooltip.close": "Close",
+  "tooltip.noticeDetails": "Details",
+  "tooltip.cancelTask": "Cancel task",
+  "tooltip.latestLogs": "Jump to latest",
+  "tooltip.shortcut": "? Info",
+  "tooltip.editShortcut": "F1 Info",
+  "tooltip.dismiss": "Esc Close info"
+}

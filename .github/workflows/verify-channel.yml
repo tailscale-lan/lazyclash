@@ -1,0 +1,54 @@
+name: Verify Linux distribution
+run-name: Verify ${{ inputs.channel }} ${{ inputs.tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: choice
+        options: [homebrew, npm-local, npm]
+        required: true
+      tag:
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      channel:
+        type: string
+        required: true
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  attestations: read
+
+jobs:
+  install:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    env:
+      TAG: ${{ inputs.tag }}
+      CHANNEL: ${{ inputs.channel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/channel-assets.sh "$TAG" "$RUNNER_TEMP/release"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: inputs.channel != 'homebrew'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - if: inputs.channel == 'homebrew'
+        uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2
+        with:
+          stable: true
+      - run: scripts/check-channel.sh "$TAG" "$CHANNEL" "$RUNNER_TEMP/release"

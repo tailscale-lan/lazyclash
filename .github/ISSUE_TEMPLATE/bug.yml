@@ -1,0 +1,29 @@
+name: Bug report / 问题反馈
+description: Report a reproducible problem / 反馈可复现的问题
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security issues, [request a private contact](https://github.com/tailscale-lan/lazyclash/security/policy) without sharing details.
+        Remove credentials, URLs and personal information. Do not upload raw logs or configs.
+        安全问题请先索取私下联系方式，不要公开细节。请移除凭据、订阅地址和个人信息，不要上传原始日志或配置。
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / 运行环境
+      description: lazyclash --version, Mihomo, Linux distro and architecture, systemd, user or root, TUN, terminal and size / 版本、发行版与架构、托管方式、实例、TUN、终端及尺寸
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      description: Use example data / 请使用模拟数据
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior / 预期和实际结果
+    validations:
+      required: true

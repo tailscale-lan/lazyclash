@@ -1,0 +1,16 @@
+{
+  "websiteEditor.add": "Add site",
+  "websiteEditor.edit": "Edit site",
+  "websiteEditor.address": "Site address",
+  "websiteEditor.name": "Name (optional)",
+  "websiteEditor.hostname": "Defaults to host",
+  "websiteEditor.required": "Enter a domain or an HTTP(S) URL.",
+  "websiteEditor.save": "Save",
+  "websiteEditor.saving": "Saving…",
+  "websiteEditor.cancel": "Cancel",
+  "websiteEditor.cancelSave": "Esc Cancel save",
+  "websiteEditor.notSaved": "Save canceled.",
+  "websiteEditor.keys": "Tab Move · Enter Confirm · Esc Cancel",
+  "websiteEditor.format": "Host or HTTP(S) URL",
+  "websiteEditor.addressHelp": "Without a scheme, HTTPS is used. Omit credentials, query parameters and fragments."
+}
