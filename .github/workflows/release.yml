@@ -1,62 +1,101 @@
-name: Draft client release
+name: Release
 
+# One click: Actions > Release > Run workflow. Nothing is public until the
+# final step, which creates the tag and publishes the verified draft.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '版本号，例如 v0.3.0。留空自动选择下一个版本'
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Choose the release tag
+        id: version
+        env:
+          VERSION: ${{ inputs.version }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "::error::Run this workflow from $DEFAULT_BRANCH."
+            exit 1
+          fi
+          tag=$(python3 scripts/next-version.py "$VERSION")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "### $tag" >> "$GITHUB_STEP_SUMMARY"
+
   checks:
-    if: github.repository == 'lazyclash/lazyclash' && github.event.created
+    needs: version
     uses: ./.github/workflows/ci.yml
 
-  draft:
-    needs: checks
+  publish:
+    needs: [version, checks]
     runs-on: ubuntu-latest
     permissions:
       contents: write
       id-token: write
       attestations: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
-      - name: Require a release tag
-        run: |
-          number='(0|[1-9][0-9]*)'
-          pattern="^v${number}\.${number}\.${number}(-(alpha|beta|rc)\.${number})?$"
-          [[ "$GITHUB_REF_NAME" =~ $pattern ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Prepare the draft body for this tag
-        run: python3 scripts/release-notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/release-notes.md"
+      - name: Prepare the release notes
+        run: |
+          # GoReleaser reads a local tag. Publishing the draft creates the remote one.
+          previous=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          git tag "$TAG"
+          notes=$RUNNER_TEMP/release-notes.md
+          python3 scripts/release-notes.py "$TAG" > "$notes"
+          if [[ ! -s $notes ]]; then
+            git log --no-merges --format='- %s' ${previous:+"$previous..HEAD"} | head -n 50 > "$notes"
+          fi
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-      - name: Build and upload a draft for manual review
+      - name: Build and upload a draft
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: v2.20.6
           args: release --clean --draft --release-notes ${{ runner.temp }}/release-notes.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
+          GORELEASER_CURRENT_TAG: ${{ env.TAG }}
       - name: Attest the six client release assets
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
           create-storage-record: false
           subject-path: |
-            bin/packages/lazyclash_${{ github.ref_name }}_linux_amd64.tar.gz
-            bin/packages/lazyclash_${{ github.ref_name }}_linux_arm64.tar.gz
-            bin/packages/lazyclash_${{ github.ref_name }}_SHA256SUMS
+            bin/packages/lazyclash_${{ env.TAG }}_linux_amd64.tar.gz
+            bin/packages/lazyclash_${{ env.TAG }}_linux_arm64.tar.gz
+            bin/packages/lazyclash_${{ env.TAG }}_SHA256SUMS
             bin/release-meta/version.txt
             bin/release-meta/lazyclash_linux_amd64.sha256
             bin/release-meta/lazyclash_linux_arm64.sha256
-      - name: Save the generated Cask for review after publication
-        if: "!contains(github.ref_name, '-')"
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: homebrew-${{ github.ref_name }}
-          path: bin/packages/homebrew/Casks/lazyclash.rb
-          if-no-files-found: error
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=true
+          if [[ $TAG == *-* ]]; then latest=false; fi
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest="$latest"
+          echo "[$TAG]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG)" >> "$GITHUB_STEP_SUMMARY"

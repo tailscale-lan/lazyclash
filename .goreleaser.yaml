@@ -45,9 +45,12 @@ checksum:
 # Disabling the changelog stage would also skip loading that file.
 release:
   github:
-    owner: lazyclash
+    owner: tailscale-lan
     name: lazyclash
   draft: true
+  replace_existing_draft: true
+  # Publishing the draft creates the tag on the commit that was built.
+  target_commitish: '{{ .Commit }}'
   prerelease: auto
   name_template: '{{ .Tag }}{{ if eq .Tag "v0.1.0" }} — Initial Release{{ end }}'
   extra_files:
@@ -60,7 +63,7 @@ homebrew_casks:
   - repository:
       owner: nelvko
       name: homebrew-tap
-    homepage: https://github.com/lazyclash/lazyclash
+    homepage: https://github.com/tailscale-lan/lazyclash
     description: Terminal client for Mihomo on Linux
     custom_block: |-
       depends_on :linux
