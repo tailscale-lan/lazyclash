@@ -9,6 +9,7 @@ snapshot:
 before:
   hooks:
     - 'python3 scripts/prepare-release.py "{{ if .IsSnapshot }}{{ .Version }}{{ else }}{{ .Tag }}{{ end }}"'
+    - 'python3 scripts/prepare-installer.py "{{ if .IsSnapshot }}{{ .Version }}{{ else }}{{ .Tag }}{{ end }}"'
 
 builds:
   - env: [CGO_ENABLED=0]
@@ -24,10 +25,25 @@ builds:
         - 'python3 scripts/prepare-release.py --digest "{{ .Arch }}" "{{ .Path }}"'
 
 archives:
-  - formats: [gz]
+  - id: update
+    formats: [gz]
     name_template: '{{ .ProjectName }}_{{ if .IsSnapshot }}{{ .Version }}{{ else }}{{ .Tag }}{{ end }}_{{ .Os }}_{{ .Arch }}'
     # Disable GoReleaser's default README and license globs for a single gzip stream.
     files: ["!*"]
+  # The online installer and the v0.2.0 built-in updater read this layout.
+  - id: installer
+    formats: [tar.gz]
+    name_template: '{{ .ProjectName }}_{{ if .IsSnapshot }}{{ .Version }}{{ else }}{{ .Tag }}{{ end }}_{{ .Os }}_{{ .Arch }}'
+    files:
+      - LICENSE
+      - src: bin/release-meta/THIRD_PARTY_NOTICES.txt
+        strip_parent: true
+      - src: scripts/install.sh
+        strip_parent: true
+        info:
+          mode: 0755
+      - src: bin/release-meta/README.md
+        strip_parent: true
 
 checksum:
   name_template: '{{ .ProjectName }}_{{ if .IsSnapshot }}{{ .Version }}{{ else }}{{ .Tag }}{{ end }}_SHA256SUMS'
@@ -37,9 +53,12 @@ checksum:
 # Disabling the changelog stage would also skip loading that file.
 release:
   github:
-    owner: lazyclash
+    owner: tailscale-lan
     name: lazyclash
   draft: true
+  replace_existing_draft: true
+  # Publishing the draft creates the tag on the commit that was built.
+  target_commitish: '{{ .Commit }}'
   prerelease: auto
   name_template: '{{ .Tag }}{{ if eq .Tag "v0.1.0" }} — Initial Release{{ end }}'
   extra_files:

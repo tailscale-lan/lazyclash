@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [dev, master]
+    branches: [main]
   pull_request:
   workflow_call:
 
@@ -32,7 +32,7 @@ jobs:
         run: |
           test "$(cat ../release-meta/version.txt)" = dev
           sha256sum -c lazyclash_dev_SHA256SUMS
-          test "$(wc -l < lazyclash_dev_SHA256SUMS)" -eq 2
+          test "$(wc -l < lazyclash_dev_SHA256SUMS)" -eq 4
           for arch in amd64 arm64; do
             archive="lazyclash_dev_linux_${arch}.gz"
             # Homebrew uses the name stored in the gzip header.
@@ -41,6 +41,10 @@ jobs:
             (cd "$arch" && gzip -dN "$archive")
             test -s "$arch/lazyclash"
             echo "$(cat "../release-meta/lazyclash_linux_${arch}.sha256")  $arch/lazyclash" | sha256sum -c -
+            tar -xOzf "lazyclash_dev_linux_${arch}.tar.gz" lazyclash | cmp - "$arch/lazyclash"
+            tar -xOzf "lazyclash_dev_linux_${arch}.tar.gz" install.sh | cmp - ../../scripts/install.sh
+            tar -xOzf "lazyclash_dev_linux_${arch}.tar.gz" LICENSE | cmp - ../../LICENSE
+            tar -xOzf "lazyclash_dev_linux_${arch}.tar.gz" THIRD_PARTY_NOTICES.txt | cmp - ../release-meta/THIRD_PARTY_NOTICES.txt
           done
           install -m 0755 amd64/lazyclash ./lazyclash
           revision=$(git rev-parse HEAD)
