@@ -224,3 +224,26 @@ func TestProxyDelayHistoryIsScopedToURLAndNotExported(t *testing.T) {
 		t.Fatalf("download targets leaked into exported metadata: %s %v", export, err)
 	}
 }
+
+func TestGroupsFollowConfigurationOrderAndKeepHiddenMetadata(t *testing.T) {
+	var proxies map[string]Proxy
+	testutil.NoError(t, json.Unmarshal([]byte(`{
+		"Alpha":{"type":"Selector","all":["HK"]},
+		"GLOBAL":{"type":"Selector","all":["Alpha"],"hidden":true},
+		"Mike":{"type":"URLTest","all":["HK"],"hidden":true},
+		"Zulu":{"type":"Selector","all":["Mike"],"hidden":false},
+		"HK":{"type":"Shadowsocks"}
+	}`), &proxies))
+	groups := ProxyGroups(proxies)
+	OrderGroups(groups, []string{"Zulu", "removed", "Mike", "Alpha"})
+	var names, listed []string
+	for _, group := range groups {
+		names = append(names, group.Name)
+		if group.Listed() {
+			listed = append(listed, group.Name)
+		}
+	}
+	if !reflect.DeepEqual(names, []string{"Zulu", "Mike", "Alpha", "GLOBAL"}) || !reflect.DeepEqual(listed, []string{"Zulu", "Alpha", "GLOBAL"}) {
+		t.Fatalf("order=%v listed=%v", names, listed)
+	}
+}

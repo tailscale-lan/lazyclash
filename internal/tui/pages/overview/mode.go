@@ -115,7 +115,7 @@ func (o View) RouteGroup() (index int, canChoose bool) {
 	index = -1
 	count := 0
 	for i, g := range s.Groups {
-		if (g.Name == "GLOBAL") != (s.Mode.Actual == "global") {
+		if !g.Listed() || (g.Name == "GLOBAL") != (s.Mode.Actual == "global") {
 			continue
 		}
 		count++
@@ -135,7 +135,7 @@ func (o View) RuleGroupSelect() widget.Select {
 	}
 	d := widget.Select{Icons: o.Icons, Value: o.Snapshot.Groups[index].Name, Layout: widget.SelectInline}
 	for _, group := range o.Snapshot.Groups {
-		if group.Name != "GLOBAL" {
+		if group.Listed() && group.Name != "GLOBAL" {
 			d.Items = append(d.Items, widget.MenuItem{ID: group.Name, Label: group.Name})
 		}
 	}

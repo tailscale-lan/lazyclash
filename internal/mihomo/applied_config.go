@@ -7,6 +7,7 @@ type AppliedConfig struct {
 	Mode        string
 	General     GeneralSettings
 	TUN         bool
+	GroupNames  []string // Proxy groups in configuration order.
 }
 
 // ReadAppliedConfig uses the saved mode and general settings where specified.
@@ -35,5 +36,17 @@ func ReadAppliedConfig(raw []byte, mode string, general GeneralSettings) (Applie
 	if err != nil {
 		return AppliedConfig{}, err
 	}
-	return AppliedConfig{ProxyUsers: users, AccessRules: rules, Mode: mode, General: general, TUN: tun}, nil
+	return AppliedConfig{ProxyUsers: users, AccessRules: rules, Mode: mode, General: general, TUN: tun, GroupNames: configGroupNames(cfg)}, nil
+}
+
+func configGroupNames(cfg map[string]any) []string {
+	groups, _ := cfg["proxy-groups"].([]any)
+	names := make([]string, 0, len(groups))
+	for _, value := range groups {
+		group, _ := value.(map[string]any)
+		if name, ok := group["name"].(string); ok {
+			names = append(names, name)
+		}
+	}
+	return names
 }

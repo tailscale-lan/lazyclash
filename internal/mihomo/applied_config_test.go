@@ -43,6 +43,14 @@ dns: {nameserver-policy: {z: first, a: second}}
 	}
 }
 
+func TestReadAppliedConfigKeepsProxyGroupOrder(t *testing.T) {
+	raw := []byte("proxy-groups:\n  - {name: Zulu, type: select, proxies: [DIRECT]}\n  - {name: 自动, type: select, proxies: [DIRECT]}\n  - {name: Alpha, type: select, proxies: [DIRECT]}\n")
+	got, err := ReadAppliedConfig(raw, "", GeneralSettings{})
+	if err != nil || !slices.Equal(got.GroupNames, []string{"Zulu", "自动", "Alpha"}) {
+		t.Fatalf("groups=%v err=%v", got.GroupNames, err)
+	}
+}
+
 func TestReadAppliedConfigRejectsInvalidDocument(t *testing.T) {
 	for name, data := range map[string]string{
 		"multiple documents":      "mode: rule\n---\nmode: global",

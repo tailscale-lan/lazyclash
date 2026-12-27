@@ -991,3 +991,56 @@ func TestProxiesGlobalReferenceChainRestoresEachLevel(t *testing.T) {
 		t.Fatalf("second return did not restore the global origin: active=%s expanded=%+v", m.proxies.ActiveGroup, m.proxies.Expanded)
 	}
 }
+
+func TestHiddenGroupsLeaveDirectoriesButStayReachable(t *testing.T) {
+	for _, width := range []int{160, 80} {
+		t.Run(fmt.Sprint(width), func(t *testing.T) {
+			m, _ := proxiesModel(t, width, 45)
+			defer m.stopRuntime()
+			hide := func(name string) int {
+				for i := range m.snapshot.Groups {
+					if m.snapshot.Groups[i].Name == name {
+						m.snapshot.Groups[i].Hidden = true
+						return i
+					}
+				}
+				t.Fatalf("missing fixture group %s", name)
+				return -1
+			}
+			hidden := hide("AUTO")
+			hide("GLOBAL")
+			m.proxies.ActiveGroup = ""
+			m.syncProxies()
+			m.layout()
+			for _, index := range m.proxyFrame().VisibleGroups() {
+				if index == hidden {
+					t.Fatal("the directory listed a hidden group")
+				}
+			}
+			for _, item := range m.overviewFrame().RuleGroupSelect().Items {
+				if item.ID == "AUTO" {
+					t.Fatal("the overview picker listed a hidden group")
+				}
+			}
+			// A selection made before the group was hidden falls back to a listed one.
+			m.overview.Group = "AUTO"
+			if index, _ := m.overviewFrame().RouteGroup(); index < 0 || index == hidden {
+				t.Fatalf("overview displays hidden group %d", index)
+			}
+			// References and rule links still open the group, and Esc leaves it.
+			frame := m.proxyFrame()
+			frame.OpenLink(hidden, true)
+			if visible := frame.VisibleGroups(); len(visible) != 1 || visible[0] != hidden {
+				t.Fatalf("a rule link did not open the hidden group: %v", visible)
+			}
+			frame.Back()
+			if visible := frame.VisibleGroups(); len(visible) == 0 || slices.Contains(visible, hidden) {
+				t.Fatalf("leaving the hidden group kept it listed: %v", visible)
+			}
+			m.snapshot.Mode.Actual = "global"
+			if len(m.proxyFrame().VisibleGroups()) != 1 {
+				t.Fatal("global mode lost its only group")
+			}
+		})
+	}
+}

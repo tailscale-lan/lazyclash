@@ -40,6 +40,8 @@ type Group struct {
 	Type string   `json:"type"`
 	Now  string   `json:"now"`
 	All  []string `json:"all"`
+	// Hidden groups stay resolvable as references but are not listed.
+	Hidden bool `json:"hidden,omitempty"`
 }
 
 func (c Client) open(ctx context.Context, method, path string, body []byte) (io.ReadCloser, error) {
