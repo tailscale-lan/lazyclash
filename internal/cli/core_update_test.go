@@ -28,10 +28,10 @@ func TestCoreCheckCLIIsReadOnlyAndUsesSessionNetworkSettings(t *testing.T) {
 	queries := 0
 	a.QueryLatest = func(ctx context.Context, channel mihomo.Channel, cfg download.Config) (string, error) {
 		queries++
-		if channel != mihomo.ChannelAlpha || cfg.Method != download.MethodEnvironment {
+		if channel != mihomo.ChannelStable || cfg.Method != download.MethodEnvironment {
 			t.Fatal("check did not use explicit channel/environment proxy")
 		}
-		return "alpha-1234567", ctx.Err()
+		return "v1.19.35-rain.2", ctx.Err()
 	}
 	a.DownloadRelease = func(context.Context, string, release.Info, download.Config, func(download.Progress)) error {
 		t.Fatal("version check downloaded a core")
@@ -41,10 +41,10 @@ func TestCoreCheckCLIIsReadOnlyAndUsesSessionNetworkSettings(t *testing.T) {
 	var out, stderr bytes.Buffer
 	cmd.SetOut(&out)
 	cmd.SetErr(&stderr)
-	cmd.SetArgs([]string{"--check", "--channel", "alpha", "--download-method", "environment"})
+	cmd.SetArgs([]string{"--check", "--channel", "stable", "--download-method", "environment"})
 	testutil.NoError(t, cmd.ExecuteContext(t.Context()))
 	var check app.CoreUpdateCheck
-	if err := json.Unmarshal(out.Bytes(), &check); err != nil || check.Status != mihomo.UpdateNotInstalled || check.LatestVersion != "alpha-1234567" || queries != 1 {
+	if err := json.Unmarshal(out.Bytes(), &check); err != nil || check.Status != mihomo.UpdateNotInstalled || check.LatestVersion != "v1.19.35-rain.2" || queries != 1 {
 		t.Fatalf("check=%+v queries=%d err=%v output=%s", check, queries, err, out.String())
 	}
 	if strings.Contains(out.String()+stderr.String(), "private-token") || stderr.Len() != 0 {
@@ -78,7 +78,6 @@ func TestCoreUpgradeCLIExplainsBlockedUpgrade(t *testing.T) {
 		{mihomo.UpdateAhead, "v1.19.0", "stable", "newer", "高于"},
 		{mihomo.UpdateUnavailable, "v1.21.0", "stable", "recovery is pending", "安装恢复尚未完成"},
 		{mihomo.UpdateIncomparable, "v1.custom", "stable", "cannot be established", "无法确定版本先后"},
-		{mihomo.UpdateIncomparable, "alpha-1234567", "alpha", "--check --channel alpha", "--check --channel alpha"},
 	} {
 		t.Run(string(tc.status)+"/"+tc.channel, func(t *testing.T) {
 			a, svc := installBackend(t)

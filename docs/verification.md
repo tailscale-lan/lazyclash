@@ -187,9 +187,9 @@ macOS 上可将 `sha256sum` 换成 `shasum -a 256`。`make build`、`go install 
 
 在 Git 仓库中执行 `make build` 后，检查 `./bin/lazyclash --version` 和 `./bin/lazyclash -v` 输出相同，且与 `./bin/lazyclash about | head -n 1` 中的版本一致。开发版显示 `dev (提交号前八位)`，构建时有未提交改动应带 `-dirty`。使用 `-buildvcs=false` 构建开发版时，三处均回退为 `dev`。
 
-每个 `.gz` 只压缩一个 `lazyclash` 可执行文件。验证两种架构的文件时，应能用 `gzip -dN` 在独立空目录中恢复同名程序。对照 `bin/release-meta/lazyclash_linux_<arch>.sha256` 核验程序摘要。npm 主包的 `LICENSE` 应与对应提交中的原文一致。两个架构包均应只含 `package.json` 和 `bin/lazyclash`。
+每个 `.gz` 只压缩一个 `lazyclash` 可执行文件，供客户端更新使用。同名 `.tar.gz` 供在线安装和 v0.2.0 的内置更新使用，另含安装脚本、说明和许可声明，其中的程序应与 `.gz` 完全相同。验证两种架构的文件时，应能用 `gzip -dN` 在独立空目录中恢复同名程序。对照 `bin/release-meta/lazyclash_linux_<arch>.sha256` 核验程序摘要。npm 主包的 `LICENSE` 应与对应提交中的原文一致。两个架构包均应只含 `package.json` 和 `bin/lazyclash`。
 
-正式[发行流程](settings.md#lazyclash-客户端更新与发布)还需从草稿重新下载附件并重复校验。标签工作流会对六份附件生成 [GitHub 构建来源证明](https://github.com/actions/attest)，这一步发生在草稿阶段，证明元数据可能早于正式发布公开。仅在标签工作流成功后，使用有草稿访问权限的账号在下载目录运行以下命令。核对签名工作流为 `.github/workflows/release.yml`、源码提交为已批准的提交。快照不生成证明。
+正式[发行流程](settings.md#lazyclash-客户端更新与发布)发布后可从 Release 重新下载附件并重复校验。发版工作流会对八份附件生成 [GitHub 构建来源证明](https://github.com/actions/attest)。在下载目录运行以下命令。核对签名工作流为 `.github/workflows/release.yml`、源码提交为已批准的提交。快照不生成证明。
 
 ```bash
 version=v0.3.0
@@ -197,11 +197,11 @@ version=v0.3.0
 test "$(cat version.txt)" = "$version" || exit 1
 sha256sum -c "lazyclash_${version}_SHA256SUMS" || exit 1
 for asset in version.txt "lazyclash_${version}_SHA256SUMS" \
-  lazyclash_linux_{amd64,arm64}.sha256 lazyclash_${version}_linux_{amd64,arm64}.gz
+  lazyclash_linux_{amd64,arm64}.sha256 lazyclash_${version}_linux_{amd64,arm64}.{gz,tar.gz}
 do
-  gh attestation verify "$asset" --repo lazyclash/lazyclash \
-    --signer-workflow lazyclash/lazyclash/.github/workflows/release.yml \
-    --source-ref "refs/tags/$version" --source-digest "$approved_sha" --deny-self-hosted-runners || exit 1
+  gh attestation verify "$asset" --repo tailscale-lan/lazyclash \
+    --signer-workflow tailscale-lan/lazyclash/.github/workflows/release.yml \
+    --source-ref refs/heads/main --source-digest "$approved_sha" --deny-self-hosted-runners || exit 1
 done
 ```
 
@@ -214,10 +214,10 @@ python3 scripts/shell-startup-pty.py --binary "$PACKAGE/lazyclash"
 
 Zsh 场景使用临时 `ZDOTDIR`，在测试进程中跳过 Debian 和 Ubuntu 的全局补全初始化，避免主机补全目录的权限询问抢占输入。测试等到用户 `.zshrc` 设置的提示符出现后，再检查会话和原有提示符钩子。
 
-在专用 Debian VM 的[官网仓库](https://github.com/lazyclash/lazyclash.github.io)中验收系统安装。传入可信的稳定版 `.gz`，同一目录需有对应版本的 SHA256SUMS。再用 v0.2.0 的 `.tar.gz` 验证发布前的过渡期。测试需要免密 sudo、挂载命名空间和 `/usr/bin/curl`。脚本在私有挂载中临时覆盖 `/usr/local`、`/root`、`/var/lib` 和 curl，使用本地文件，不下载外部文件。检查 root 与 sudo 的安装位置、所有权、权限、更新失败后的旧版本和不安全目标拒绝行为。系统安装成功时，标准输出只有一行，中文为「已安装到 /usr/local/bin/lazyclash」，英文为「Installed /usr/local/bin/lazyclash」。
+在专用 Debian VM 中，传入带稳定版本号（例如 `v0.2.0`）的可信 Linux 客户端，额外验收系统安装。测试需要免密 sudo、挂载命名空间和 `/usr/bin/curl`。脚本在私有挂载中临时覆盖 `/usr/local`、`/root` 和 curl，使用本地构造的发行包，不下载外部文件。检查 root 与 sudo 的安装位置、所有权、权限、更新失败后的旧版本和不安全目标拒绝行为。
 
 ```sh
-./scripts/verify-install-linux.sh /absolute/path/lazyclash_v0.3.0_linux_arm64.gz
+./scripts/verify-install-linux.sh "$PACKAGE/lazyclash"
 ```
 
 客户端手动升级可在不发布软件包的情况下验证。下列测试用本地归档检查校验失败、版本不符、取消、替换后回滚和弹窗确认。Linux 验证脚本还会用独立的临时 HOME 启动测试程序，覆盖真实运行文件的原子替换、旧进程拒绝再次发布、npm 和 Homebrew 路径识别及未知位置的保护。测试用本地 HTTPS 镜像处理版本查询、校验清单和安装包请求，检查损坏的安装包不会替换原程序、切换镜像后需要重新确认，HTTP 镜像只能检查更新。
@@ -236,42 +236,26 @@ LAZYCLASH_CLIENT_PREVIEW_NOTES="$(python3 scripts/release-notes.py v0.2.0)" \
   ./.test-artifacts/client-upgrade.test -test.run '^TestClientUpgradePTY$'
 ```
 
-v0.2.0 的内置升级只识别 `.tar.gz`。先验证旧客户端无法自动安装 `.gz`，原程序保持不变。用原账号重新运行官网脚本，或按原渠道升级一次。对于已支持 `.gz` 的版本，从上一正式版执行 `lazyclash upgrade --check`。核对 `source`、`installedVersion`、`latestVersion` 和 `canInstall`。用户标准路径安装应先测试取消，然后确认升级，重新启动后核对版本，并再次检查同版本不替换。npm 和 Homebrew 安装应只显示命令，分别用原包管理器完成升级。清理旧版本后新开 Bash、Zsh 和 Fish，验证终端代理仍可开关。核对原 Mihomo 进程和用户配置保持不变。
+v0.2.0 的内置升级只识别 `.tar.gz`，新版识别 `.gz`，两者都应能升级。从上一正式版执行 `lazyclash upgrade --check`。核对 `source`、`installedVersion`、`latestVersion` 和 `canInstall`。用户标准路径安装应先测试取消，然后确认升级，重新启动后核对版本，并再次检查同版本不替换。npm 和 Homebrew 安装应只显示命令，分别用原包管理器完成升级。清理旧版本后新开 Bash、Zsh 和 Fish，验证终端代理仍可开关。核对原 Mihomo 进程和用户配置保持不变。
 
 在干净的 Linux 测试账号中分别验证最新稳定版和指定版本。检查 `~/.local/bin/lazyclash --version` 与对应标签一致，Shell 启动文件未改变，且安装目录中没有临时文件。以下命令一次选用一条。
 
 ```sh
 # 中文提示（默认）
-curl -fsSL https://lazyclash.pages.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/scripts/install-online.sh | sh
 # 英文提示
-curl -fsSL https://lazyclash.pages.dev/en/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/scripts/install-online.sh | sh
 # 指定版本时改用以下命令
-# curl -fsSL https://lazyclash.pages.dev/en/install.sh | sh -s -- v0.2.0
+# curl -fsSL https://raw.githubusercontent.com/tailscale-lan/lazyclash/main/scripts/install-online.sh | sh -s -- v0.2.0
 ```
 
-在官网仓库运行 `npm run test:installer`，在临时目录模拟断网和损坏的发行包。测试将脚本通过标准输入交给 `sh`，用独立的伪终端验证选择、重试、取消及校验失败后保留原程序。
-
-使用支持光标定位的终端进行在线系统安装。查询版本和获取校验清单时显示当前步骤，成功后清除，失败时保留出错步骤。下载时，首行直连显示「lazyclash v0.2.0」，使用加速站时显示「lazyclash v0.2.0 · gh-proxy.org」，第二行独立显示进度。版本号和站点以实际值为准。从低速菜单切换加速站后，菜单应消失，首行更新站点，进度条位置和长度保持不变。命中完整缓存时临时提示使用已缓存的版本。上述交互提示均不显示自动识别的架构。
-
-进度达到 100% 后，校验和安装期间保留标题和进度。安装成功后清除这两行，在标题的位置显示「已安装到 /usr/local/bin/lazyclash」。没有额外警告时，首次下载、换源、跨次续传和命中缓存均应只留这一行。检查上方原有输出未被覆盖，前后没有多余空行。终端不支持光标移动时允许保留菜单。重试前的错误、下载来源保存失败等警告仍应可见。
-
-无论校验清单来自 GitHub 还是镜像，SHA256 校验成功时都不输出提示。校验或安装自检失败时，保留进度，在下一行显示错误，返回非零状态。旧程序应保持不变，不得显示安装成功。普通用户的安装路径未加入 PATH 或有同名命令优先时，仍须显示操作提示。重定向标准错误或传入 `--non-interactive` 时，日志应保留查版本、获取清单、下载、校验和安装等步骤，记录各请求的站点名、带架构的完整文件名和续传字节数（如有），不含进度条或终端控制符。
-
-只在官网仓库维护 `scripts/install.sh`。构建后检查 `/install.sh`、`/zh/install.sh` 和 `/en/install.sh` 仅默认语言不同。新版直接解压 gzip 数据，旧版只提取 `lazyclash`，两种格式都不得运行包内脚本。
-
-在 120、80、60 和 40 列终端检查直连和加速下载。至少 40 列、9 行且支持光标移动时，标题和进度分行显示，其他情况使用紧凑的单行布局。80 列时显示进度条、百分比、下载量、速度、用时和预计剩余时间。90 列及以上在空间足够时再显示文件总大小。空间不足时缩短进度条或只保留百分比，按可用宽度省略统计信息。自定义加速站名过长时，先省略端口，仍然过长再从左侧缩短域名。实际请求和非交互日志应保留完整域名及端口。换源后重新采样，续传只估算剩余字节。检查超过一小时的显示、未知总大小及连续 5 秒未收到数据时的占位符，完成时应移除预计时间。彩色终端中已下载部分为绿色，剩余部分为灰色，下载速度的数值和单位均为青色，预计剩余时间的数值为黄色。百分比、文件大小、标签、已用时间和占位符保持原色。检查 UTF-8 终端的部分填充和下载完成时的全绿进度条，确认响应未提供文件大小时显示 `[...]`，在空间足够时仍显示已下载量和速度。
-
-直连 GitHub 时，将发行包限速到 128 KB/s 以下并保持 8 秒。确认菜单首行显示「GitHub 直连较慢，可切换加速站」，第一项为「[1] 继续直连（默认）」，底部显示 `请选择：`，英文为 `Choice:`。中文界面中，输入的编号紧跟全角冒号。英文冒号后空一格。直接回车会继续直连。8 秒均速仅用于判断是否提示，进度行继续显示当前速度。低速菜单的选项 2 和 3 只显示站点域名。下载失败后的重试菜单将「（默认）」标在「重试直连 GitHub」后面，使用相同的输入提示。保留可信加速站提醒和「加速下载」前缀，英文为「Use mirror」。在支持光标定位的终端分别检查 80×24、60×24、40×24 和 40×8。确认换源菜单只有 5 行，黄色标出低速提示，青色标出编号与输入位置。设置 `NO_COLOR=1` 后，进度仍应刷新，进度条和提示均无颜色。确认进度条或百分比在选项上方，输入编号后等待进度刷新，数字和光标仍在最后一行。直接回车或下载完成后，菜单应自动收起。忽略提示时下载应继续，按回车换源后只请求同一版本发行包的剩余字节。
-
-检查 `206` 响应的 `Content-Range` 与已下载位置和文件总大小一致，续传再次中断后使用新的偏移量。服务器忽略范围请求、返回 `416` 或分段不匹配时，应提示并从头下载。重新下载再次失败时，检查下次运行从两次下载中较大的有效偏移量继续。拼接后的文件必须通过原有 SHA256 校验。已选加速站或下载进度达到 90% 时不应出现低速提示。
-
-分别在英文和中文系统中验证两个入口的默认语言，检查 `--lang zh-Hans` 与 `--lang en` 覆盖入口的默认语言，确认下载、校验和安装提示的语言一致。自动化运行可传 `--non-interactive` 禁止询问和动态进度。显式指定加速站时使用 `sh install.sh --mirror https://gh-proxy.org/ v0.2.0`，只选择可信站点。
+用 `python3 -m unittest discover -s scripts -p test_install.py` 在临时目录模拟断网和损坏的发行包。测试将脚本通过标准输入交给 `sh`，用独立的伪终端验证选择、重试、取消及校验失败后保留原程序。检查发行包下载时的进度条、速度、用时和预计剩余时间。换源后重新采样，续传只估算剩余字节。检查超过一小时的显示、未知总大小及连续 5 秒未收到数据时的占位符，完成时应移除预计时间。彩色终端中已下载部分为绿色，剩余部分为灰色，下载速度的数值和单位均为青色，预计剩余时间的数值为黄色。百分比、文件大小、标签、已用时间和占位符保持原色。检查 UTF-8 终端的部分填充和下载完成时的全绿进度条，确认响应未提供文件大小时仍显示已下载量和速度。直连 GitHub 时，将发行包限速到 128 KiB/s 以下并保持 8 秒，检查平均速度、分行列出的下载源和默认选项。在支持光标定位的终端分别检查 80×24、60×24 和 40×8。确认换源菜单只有 5 行，黄色标出低速提示，青色标出编号与输入位置。设置 `NO_COLOR=1` 后，进度仍应刷新，进度条和提示均无颜色。确认进度条或百分比在选项上方，输入编号后等待进度刷新，数字和光标仍在最后一行。直接回车或下载完成后，菜单应自动收起。忽略提示时下载应继续，按回车换源后只请求同一版本发行包的剩余字节。检查 `206` 响应的 `Content-Range` 与已下载位置和文件总大小一致，续传再次中断后使用新的偏移量。服务器忽略范围请求、返回 `416` 或分段不匹配时，应提示并从头下载。重新下载再次失败时，检查下次运行从两次下载中较大的有效偏移量继续。拼接后的文件必须通过原有 SHA256 校验。已选加速站或下载进度达到 90% 时不应出现低速提示。分别在英文和中文系统中验证两个入口的默认语言，检查 `--lang zh-Hans` 与 `--lang en` 覆盖入口的默认语言，提示语言一直延续到发行包内的安装脚本。自动化运行可传 `--non-interactive` 禁止询问和动态进度。显式指定加速站时使用 `sh install.sh --mirror https://gh-proxy.org/ v0.2.0`，只选择可信站点。
 
 分别验证中英文 README 和官网的加速安装命令。README 从对应语言的官网入口下载脚本，官网首页和快速开始页则通过 gh-proxy.org 下载默认分支的脚本并显式传入 `--lang`。两种命令都应通过 `--mirror https://gh-proxy.org/` 下载发行包。核对 README 中的 npm 和 Homebrew 命令与官网一致。
 
 下载版本标记、校验清单的单次请求限时 30 秒，发行包限时 30 分钟。连接限时 8 秒，持续约 20 秒无数据时中止。版本标记最多 128 字节，校验清单最多 64 KiB，发行包最多 64 MiB。使用本地 HTTPS 夹具验证时，先返回带 512 字节正文的重定向，再返回短版本号，确认中间响应不会被误判为版本文件过大。也要检查超限的最终文件不会进入安装流程。
 
-跨进程续传使用同一测试账号和隔离的 `XDG_CACHE_HOME`。下载中按 `Ctrl+C`，记录 `lazyclash/installer/` 下的 `.part` 文件大小。重新运行安装命令，确认脚本重新获取校验清单，续传请求从已保存的字节数开始，成功后移除对应文件。交互终端的进度应从已保存的下载量继续，无需单独显示断点位置。非交互日志仍应记录准确的续传字节数。版本、架构或校验值变化时不能复用旧文件。安装新版成功后，检查仅删除当前账号和架构下版本号更低的未完成下载。安装失败或缓存被占用时保留旧文件。缓存被其他进程锁定、路径不安全或没有 `flock` 时应使用临时目录。系统安装测试还会传入调用者的缓存目录，确认 root 只使用自己的缓存。
+跨进程续传使用同一测试账号和隔离的 `XDG_CACHE_HOME`。下载中按 `Ctrl+C`，记录 `lazyclash/installer/` 下的 `.part` 文件大小。重新运行安装命令，确认脚本重新获取校验清单，续传请求从已保存的字节数开始，成功后移除对应文件。版本、架构或校验值变化时不能复用旧文件。安装新版成功后，检查仅删除当前账号和架构下版本号更低的未完成下载。安装失败或缓存被占用时保留旧文件。缓存被其他进程锁定、路径不安全或没有 `flock` 时应使用临时目录。系统安装测试还会传入调用者的缓存目录，确认 root 只使用自己的缓存。
 
 ## Linux 虚拟机
 

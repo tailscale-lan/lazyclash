@@ -364,7 +364,7 @@ func TestNewWizardClearsPreviousFailureAndNetworkPreviewIsActual(t *testing.T) {
 	m.wizard.Release = release.Info{}
 	doc, _, _ = m.wizardDocument(300)
 	preview = ansi.Strip(strings.Join(doc.Lines, "\n"))
-	if !strings.Contains(preview, "https://github.com/MetaCubeX/mihomo/releases/latest/download/version.txt") || strings.Contains(preview, testRelease().Asset) {
+	if !strings.Contains(preview, "https://github.com/Hoxiee/rain-core/releases/latest/download/checksums.txt") || strings.Contains(preview, testRelease().Asset) {
 		t.Fatal("unresolved preview did not use the real version query URL")
 	}
 }

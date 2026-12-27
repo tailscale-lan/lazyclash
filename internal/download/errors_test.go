@@ -99,7 +99,7 @@ func TestHTTPFailureCategoriesKeepStatusAndAvoidUnsupportedAssumptions(t *testin
 		{http.StatusTooManyRequests, "rate limit"},
 		{http.StatusBadGateway, "HTTP response"},
 	} {
-		safe := HTTPError("official version query", tc.status)
+		safe := HTTPError("Rain Core version query", tc.status)
 		wrapped := Failure(t.Context(), "file test", fmt.Errorf("private-wrapper: %w", safe))
 		var classified *Error
 		if !errors.As(wrapped, &classified) || classified.Kind != tc.kind || classified.StatusCode != tc.status {

@@ -43,10 +43,10 @@ func networkDiagnosticLabel(value string) error {
 	switch value {
 	case "connection proxy":
 		return diag.New("diagnostic.network.operation.proxy", "connection proxy")
-	case "official version query":
-		return diag.New("diagnostic.network.operation.versionQuery", "official version query")
-	case "official version response":
-		return diag.New("diagnostic.network.operation.versionResponse", "official version response")
+	case "Rain Core version query":
+		return diag.New("diagnostic.network.operation.versionQuery", "Rain Core version query")
+	case "Rain Core version response":
+		return diag.New("diagnostic.network.operation.versionResponse", "Rain Core version response")
 	case "release-file connection test":
 		return diag.New("diagnostic.network.operation.fileTest", "release-file connection test")
 	case "GEO data download":

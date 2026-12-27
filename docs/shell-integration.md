@@ -18,7 +18,7 @@
 
 在 Linux 上开发时，可从交互式 Bash、Zsh 或 Fish 直接执行 `go run .` 或 `go run . on`。也可使用 `go run ./`、`go run main.go` 或项目的 `make run`。lazyClash 会核对启动进程、用户和终端，识别调用开发命令的 Shell。用 `go run` 安装或更新 Shell 集成时，程序会在集成目录的 `metadata/go-run-<shell>` 保存一份仅本人可执行的副本。这样退出 Go 或清理构建缓存后，仍可执行首次激活命令。卸载对应的集成时会删除该副本。
 
-普通用户安装到 `~/.local/bin/lazyclash`，root 和 sudo 安装到 `/usr/local/bin/lazyclash`。官网脚本和手动离线安装都保留现有 Shell 启动文件。首次开启终端代理时，客户端会识别当前交互式 Shell 并按需安装集成。
+普通用户安装到 `~/.local/bin/lazyclash`，root 和 sudo 安装到 `/usr/local/bin/lazyclash`。在线安装脚本和手动离线安装都保留现有 Shell 启动文件。首次开启终端代理时，客户端会识别当前交互式 Shell 并按需安装集成。
 
 安装脚本不改写 `PATH`。普通用户安装后，若 `command -v lazyclash` 找不到程序，Bash 和 Zsh 可执行 `export PATH="$PATH:$HOME/.local/bin"`，Fish 可执行 `fish_add_path --path --append "$HOME/.local/bin"`。需要长期保留时，在相应的 Shell 配置中只添加一次，并避免重复追加已存在的目录。系统安装可直接使用 `/usr/local/bin/lazyclash`。若已有其他版本排在前面，请用完整路径。
 

@@ -169,7 +169,7 @@ func TestPublicHelpFitsTerminalAndPreservesLiteralValues(t *testing.T) {
 			want []string
 		}{
 			{"core install", []string{"latest", "vX.Y.Z", "--bin <", "--core-version <", "HTTP(S)", "SOCKS5(H)"}},
-			{"core upgrade", []string{"--check | --yes", "stable", "alpha", "direct", "accelerated", "environment"}},
+			{"core upgrade", []string{"--check | --yes", "stable", "direct", "accelerated", "environment"}},
 			{"completion", []string{"<bash|zsh|fish|powershell>"}},
 			{"about", []string{"cat"}},
 		} {

@@ -30,14 +30,14 @@ func TestRootDownloadChecksVersionAsDedicatedIdentity(t *testing.T) {
 	_, _ = gz.Write([]byte("#!/bin/sh\n" +
 		"[ \"$(id -u)\" = 65534 ] && [ \"$(id -g)\" = 65534 ] && [ \"$(id -G)\" = 65534 ] || exit 1\n" +
 		"[ ! -w \"$0\" ] && [ \"$HOME\" = /nonexistent ] || exit 1\n" +
-		"echo 'Mihomo Meta v1.2.3 fixture'\n"))
+		"echo 'Mihomo Meta v1.2.3-rain.1 fixture'\n"))
 	testutil.NoError(t, gz.Close())
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/gzip")
 		_, _ = w.Write(archive.Bytes())
 	}))
 	defer server.Close()
-	release, _ := releaseFixture(t, "v1.2.3")
+	release, _ := releaseFixture(t, "v1.2.3-rain.1")
 	release.Size = int64(archive.Len())
 	ctx := mihomo.WithIdentity(t.Context(), 65534, 65534)
 	dest := filepath.Join(dir, "mihomo")

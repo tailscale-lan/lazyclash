@@ -35,7 +35,7 @@ if [ "$3" != dev ]; then
     # Do not use the user's proxy, CA overrides, home directory or curlrc.
     env -i HOME=/ PATH="$PATH" LC_ALL=C curl -qfsSL --proto '=https' --proto-redir '=https' \
         --connect-timeout 10 --max-time 30 --max-redirs 4 --max-filesize 128 \
-        --output "$work/digest" "https://github.com/lazyclash/lazyclash/releases/download/$3/lazyclash_linux_$4.sha256" \
+        --output "$work/digest" "https://github.com/tailscale-lan/lazyclash/releases/download/$3/lazyclash_linux_$4.sha256" \
         </dev/null || exit 69
     printf '%s\n' "$2" > "$work/expected"
     cmp -s "$work/digest" "$work/expected" || exit 65

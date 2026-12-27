@@ -77,7 +77,7 @@ func releaseFiles(t *testing.T, script, mode string) map[string]string {
 	if mode == "corrupt" {
 		archive.WriteString("tampered")
 	}
-	const base = "https://github.com/lazyclash/lazyclash/releases/download/v1.2.3/"
+	const base = "https://github.com/tailscale-lan/lazyclash/releases/download/v1.2.3/"
 	return map[string]string{
 		base + "lazyclash_v1.2.3_SHA256SUMS": sum,
 		base + filename:                      archive.String(),

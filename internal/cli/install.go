@@ -19,7 +19,7 @@ func newInstallCommand(backend func() *app.App) *cobra.Command {
 	var reinstall, dryRun bool
 	flags := cmd.Flags()
 	flags.SortFlags = false
-	flags.StringVar(&version, "core-version", "latest", "Official stable release: latest or vX.Y.Z")
+	flags.StringVar(&version, "core-version", "latest", "Rain Core stable release: latest or vX.Y.Z-rain.N")
 	flags.StringVar(&bin, "bin", "", "Use an absolute local Mihomo executable path")
 	flags.BoolVar(&dryRun, "dry-run", false, "Resolve the version and show installation preflight without installing")
 	flags.BoolVar(&reinstall, "reinstall", false, "Replace the binary even when the same version is installed")

@@ -17,7 +17,7 @@ import (
 )
 
 func testRelease() release.Info {
-	return release.Info{Version: "v1.19.33", Asset: "mihomo-linux-arm64-v1.19.33.gz", URL: "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.33/mihomo-linux-arm64-v1.19.33.gz", Platform: "linux/arm64", Size: 1024}
+	return release.Info{Version: "v1.19.33", Asset: "mihomo-linux-arm64-v1.19.33.gz", URL: "https://github.com/Hoxiee/rain-core/releases/download/v1.19.33/mihomo-linux-arm64-v1.19.33.gz", Platform: "linux/arm64", Size: 1024}
 }
 
 // update drives real Bubble Tea messages in order. Only the last command
