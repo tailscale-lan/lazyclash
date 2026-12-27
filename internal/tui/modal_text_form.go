@@ -66,6 +66,15 @@ func (m *Model) renderTextForm(base string, width int, form modalTextForm) (stri
 	if used > room {
 		blocks, used = m.textFormFields(form, fields, true)
 	}
+	if used > room {
+		// Labels identify the fields on their own when the headings do not fit.
+		for i := range form.fields {
+			if form.fields[i].group != "" {
+				form.fields[i].group = ""
+				used--
+			}
+		}
+	}
 	if used > room && len(blocks) == 1 {
 		// In a very short single-field dialog the compact label doubles as the title.
 		form.title = ""

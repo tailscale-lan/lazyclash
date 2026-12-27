@@ -19,6 +19,7 @@ type ClientSetting string
 const (
 	SubscriptionUserAgent      ClientSetting = "settings.app.userAgent"
 	SubscriptionTimeout        ClientSetting = "settings.app.timeout"
+	SubscriptionHWID           ClientSetting = "settings.app.hwid"
 	ManualDelayEndpoint        ClientSetting = "settings.app.delayURL"
 	ManualDelayTimeout         ClientSetting = "settings.app.delayTimeout"
 	DefaultSubscriptionSeconds               = 45
@@ -29,11 +30,15 @@ const (
 	MaxManualDelayURLBytes                   = 2048
 )
 
+// HWIDOff is too short to be a valid device identifier.
+const HWIDOff = "off"
+
 // ClientSettings contains only request defaults owned by LazyClash, never
 // fields supplied by a subscription or used to generate a Mihomo config.
 type ClientSettings struct {
 	SubscriptionUserAgent      string `json:",omitempty"`
 	SubscriptionTimeoutSeconds int    `json:",omitempty"`
+	SubscriptionHWID           string `json:",omitempty"` // Empty is automatic, HWIDOff sends nothing.
 	ManualDelayURL             string `json:",omitempty"`
 	ManualDelayTimeoutSeconds  int    `json:",omitempty"`
 }
@@ -43,6 +48,17 @@ func (p ClientSettings) UserAgent() string {
 		return p.SubscriptionUserAgent
 	}
 	return profile.DefaultSourceUserAgent()
+}
+
+// HWID returns the device identifier to send, or nothing if sending is off.
+func (p ClientSettings) HWID() string {
+	switch p.SubscriptionHWID {
+	case HWIDOff:
+		return ""
+	case "":
+		return profile.MachineHWID()
+	}
+	return p.SubscriptionHWID
 }
 
 func (p ClientSettings) Timeout() time.Duration {
@@ -93,6 +109,8 @@ func (p ClientSettings) Value(key ClientSetting) string {
 		if p.SubscriptionTimeoutSeconds != 0 {
 			return strconv.Itoa(p.SubscriptionTimeoutSeconds)
 		}
+	case SubscriptionHWID:
+		return p.SubscriptionHWID
 	case ManualDelayEndpoint:
 		return p.ManualDelayURL
 	case ManualDelayTimeout:
@@ -128,6 +146,8 @@ func (p ClientSettings) With(key ClientSetting, value string) (ClientSettings, e
 		p.SubscriptionUserAgent = value
 	case SubscriptionTimeout:
 		p.SubscriptionTimeoutSeconds, err = ParseSubscriptionTimeout(value)
+	case SubscriptionHWID:
+		p.SubscriptionHWID = value
 	case ManualDelayEndpoint:
 		p.ManualDelayURL = value
 	case ManualDelayTimeout:
@@ -150,6 +170,12 @@ func (p ClientSettings) normalized() (ClientSettings, error) {
 		return ClientSettings{}, err
 	}
 	p.SubscriptionUserAgent = ua
+	p.SubscriptionHWID = strings.Trim(p.SubscriptionHWID, " \t")
+	if strings.EqualFold(p.SubscriptionHWID, HWIDOff) {
+		p.SubscriptionHWID = HWIDOff
+	} else if p.SubscriptionHWID != "" && !profile.ValidHWID(p.SubscriptionHWID) {
+		return ClientSettings{}, diag.New("settings.app.invalidHWID", "Enter 10–64 letters, digits, = or -, or off to disable")
+	}
 	if p.SubscriptionTimeoutSeconds < 0 || p.SubscriptionTimeoutSeconds > MaxSubscriptionSeconds {
 		return ClientSettings{}, invalidTimeout(MaxSubscriptionSeconds)
 	}

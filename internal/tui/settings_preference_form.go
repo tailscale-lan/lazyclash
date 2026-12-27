@@ -18,6 +18,8 @@ func (m *Model) preferenceField(i int, key prefs.ClientSetting) modalTextField {
 	case prefs.SubscriptionTimeout:
 		field.label.Unit = m.tr("profile_settings.seconds")
 		field.label.Tooltip.Text = m.tr("settings.app.timeoutRange", prefs.MaxSubscriptionSeconds, prefs.DefaultSubscriptionSeconds)
+	case prefs.SubscriptionHWID:
+		field.label.Tooltip.Text = m.tr(id + ".hint")
 	case prefs.ManualDelayEndpoint:
 		field.group = m.tr(settings.DelayID)
 		field.label.Tooltip.Text = m.tr(id + ".hint")

@@ -240,6 +240,31 @@ func TestClientSettingsCommitTogether(t *testing.T) {
 	}
 }
 
+func TestHWIDPreferenceAppliesToSubscriptionImportAndRefresh(t *testing.T) {
+	a, _ := installedApp(t)
+	ctx := t.Context()
+	var sent atomic.Pointer[string]
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		value := r.Header.Get("X-HWID")
+		sent.Store(&value)
+		_, _ = w.Write([]byte("rules: ['MATCH,DIRECT']\n"))
+	}))
+	defer server.Close()
+	a.HTTP = server.Client()
+	testutil.NoError(t, createTestProfile(ctx, a, ProfileDraft{Name: "device", Address: server.URL}))
+	if *sent.Load() != profile.MachineHWID() {
+		t.Fatalf("import sent %q instead of the automatic identifier", *sent.Load())
+	}
+	for value, want := range map[string]string{"custom-device-1": "custom-device-1", prefs.HWIDOff: ""} {
+		_, err := a.SaveClientSettings(ctx, prefs.ClientEdit{Key: prefs.SubscriptionHWID, Value: value})
+		testutil.NoError(t, err)
+		testutil.NoError(t, a.Refresh(ctx, "device"))
+		if *sent.Load() != want {
+			t.Fatalf("setting %q sent %q", value, *sent.Load())
+		}
+	}
+}
+
 func TestProfileDownloadTimeoutOverrideAndInheritance(t *testing.T) {
 	a, _ := installedApp(t)
 	ctx := t.Context()

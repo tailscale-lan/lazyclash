@@ -28,7 +28,7 @@ func TestSourceProgressReportsEachAttemptWithoutAnExtraRequest(t *testing.T) {
 	for attempt := 1; attempt <= 2; attempt++ {
 		done := make(chan error, 1)
 		go func() {
-			source, err := ReadSource(ctx, server.URL+"/subscription?secret=redacted", "", 5*time.Second, server.Client())
+			source, err := ReadSource(ctx, server.URL+"/subscription?secret=redacted", "", "", 5*time.Second, server.Client())
 			if err == nil && string(source.Raw) != "halfmore" {
 				t.Errorf("incomplete response: %q", source.Raw)
 			}
